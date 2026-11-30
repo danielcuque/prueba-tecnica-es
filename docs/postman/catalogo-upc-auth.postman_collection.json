@@ -1,0 +1,1102 @@
+{
+  "info": {
+    "name": "Catálogo UPC · Autenticación y roles",
+    "description": "Pruebas de la sección 7 (Autenticación) del enunciado contra la API NestJS.\n\nEjecutar en orden (Runner de Postman o `npx newman run`). Requiere la API en `baseUrl` con la carga inicial ejecutada.\n\nDonde la API se aparta del texto del PDF por seguridad, la descripción del request lo explica (ver también README → Supuestos y decisiones).\n\n**Contraseñas legibles en la BD:** no se prueba aquí: se guardan con bcrypt; soporte usa `npm run user:reset-password`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "adminUser",
+      "value": "admin@prueba.local"
+    },
+    {
+      "key": "adminPassword",
+      "value": "Admin123!"
+    },
+    {
+      "key": "managerUser",
+      "value": "manager@prueba.local"
+    },
+    {
+      "key": "managerPassword",
+      "value": "Manager123!"
+    },
+    {
+      "key": "clientSecret",
+      "value": "secreto-elegido-por-el-cliente"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "managerToken",
+      "value": ""
+    },
+    {
+      "key": "tamperedToken",
+      "value": ""
+    },
+    {
+      "key": "unsignedToken",
+      "value": ""
+    },
+    {
+      "key": "forgedToken",
+      "value": ""
+    },
+    {
+      "key": "newUpc",
+      "value": ""
+    },
+    {
+      "key": "createdId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Login",
+      "item": [
+        {
+          "name": "Login admin → 200 { accessToken } (HS256, con rol y expiración)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function decodeJwt(token) {",
+                  "  const part = (i) => {",
+                  "    let b64 = token.split(\".\")[i].replace(/-/g, \"+\").replace(/_/g, \"/\");",
+                  "    while (b64.length % 4) b64 += \"=\";",
+                  "    return JSON.parse(CryptoJS.enc.Base64.parse(b64).toString(CryptoJS.enc.Utf8));",
+                  "  };",
+                  "  return { header: part(0), payload: part(1) };",
+                  "}",
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test(\"Responde { accessToken }\", () => pm.expect(body).to.have.property(\"accessToken\").that.is.a(\"string\"));",
+                  "const { header, payload } = decodeJwt(body.accessToken);",
+                  "pm.test(\"Firmado con HS256\", () => pm.expect(header.alg).to.eql(\"HS256\"));",
+                  "pm.test(\"Incluye el rol admin\", () => pm.expect(payload.role).to.eql(\"admin\"));",
+                  "pm.test(\"Tiene expiración (decisión: el token SÍ expira)\", () => pm.expect(payload.exp).to.be.above(Math.floor(Date.now() / 1000)));",
+                  "pm.collectionVariables.set(\"adminToken\", body.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{adminUser}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "**PDF:** `GET /auth/login?username=&password=` devuelve `{ accessToken }`; JWT HS256 con el rol; el token no expira.\n\n**Implementación:** `POST /auth/login` con body JSON (las credenciales no van en la URL, que queda en logs e historial). JWT HS256 con `role` y con `exp` (JWT_EXPIRES_IN=8h).\n\nGuarda el token en la variable `adminToken`."
+          }
+        },
+        {
+          "name": "Login manager → 200 (rol manager)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function decodeJwt(token) {",
+                  "  const part = (i) => {",
+                  "    let b64 = token.split(\".\")[i].replace(/-/g, \"+\").replace(/_/g, \"/\");",
+                  "    while (b64.length % 4) b64 += \"=\";",
+                  "    return JSON.parse(CryptoJS.enc.Base64.parse(b64).toString(CryptoJS.enc.Utf8));",
+                  "  };",
+                  "  return { header: part(0), payload: part(1) };",
+                  "}",
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "const token = pm.response.json().accessToken;",
+                  "pm.test(\"Incluye el rol manager\", () => pm.expect(decodeJwt(token).payload.role).to.eql(\"manager\"));",
+                  "pm.collectionVariables.set(\"managerToken\", token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{managerUser}}\",\n  \"password\": \"{{managerPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Guarda el token en la variable `managerToken`."
+          }
+        },
+        {
+          "name": "Login con contraseña incorrecta → 401 mensaje genérico",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Mensaje genérico\", () => pm.expect(pm.response.json().message).to.eql(\"Usuario o contraseña incorrectos\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"{{adminUser}}\",\n  \"password\": \"incorrecta\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "**PDF (HU-03 #2):** el 401 debe indicar si el usuario no existe o si la contraseña es incorrecta.\n\n**Implementación:** mismo mensaje en ambos casos para no revelar qué usuarios existen (enumeración de usuarios)."
+          }
+        },
+        {
+          "name": "Login con usuario inexistente → 401 mismo mensaje",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"Mismo mensaje que contraseña incorrecta\", () => pm.expect(pm.response.json().message).to.eql(\"Usuario o contraseña incorrectos\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"noexiste@prueba.local\",\n  \"password\": \"lo-que-sea\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Debe responder exactamente igual que con contraseña incorrecta."
+          }
+        },
+        {
+          "name": "Login sin campos → 400 con error por campo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400\", () => pm.response.to.have.status(400));",
+                  "const errors = pm.response.json().errors;",
+                  "pm.test(\"Error en username\", () => pm.expect(errors).to.have.property(\"username\"));",
+                  "pm.test(\"Error en password\", () => pm.expect(errors).to.have.property(\"password\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Validación del body: cada campo obligatorio reporta su error."
+          }
+        },
+        {
+          "name": "Login por GET con credenciales en la URL (como pedía el PDF) → 405",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"405 Method Not Allowed\", () => pm.response.to.have.status(405));",
+                  "pm.test(\"No entrega token\", () => pm.expect(pm.response.json()).to.not.have.property(\"accessToken\"));",
+                  "pm.test(\"Explica que se use POST\", () => pm.expect(pm.response.json().message).to.include(\"POST\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login?username={{adminUser}}&password={{adminPassword}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ],
+              "query": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}"
+                }
+              ]
+            },
+            "description": "Request **literal del PDF**. Responde 405 con un mensaje que indica usar POST: las credenciales en la URL quedan en logs del servidor, proxies e historial del navegador."
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Validación del token (401)",
+      "item": [
+        {
+          "name": "GET /products sin token → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "description": "Todos los endpoints de productos y categorías requieren un token válido."
+          }
+        },
+        {
+          "name": "GET /categories sin token → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /categories/BEB/subcategories sin token → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/categories/BEB/subcategories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories",
+                "BEB",
+                "subcategories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /products con token mal formado → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer esto-no-es-un-jwt"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /products con token alterado (firma inválida) → 401",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const [h, , s] = pm.collectionVariables.get(\"managerToken\").split(\".\");",
+                  "const payload = { sub: 2, username: \"manager@prueba.local\", role: \"admin\" };",
+                  "const b64 = CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(JSON.stringify(payload))).replace(/=+$/, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");",
+                  "pm.collectionVariables.set(\"tamperedToken\", [h, b64, s].join(\".\"));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{tamperedToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "description": "Se toma el token real de manager y se cambia el rol a admin en el payload sin volver a firmar."
+          }
+        },
+        {
+          "name": "GET /products con token sin firma (alg: none) → 401",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const enc = (o) => CryptoJS.enc.Base64.stringify(CryptoJS.enc.Utf8.parse(JSON.stringify(o))).replace(/=+$/, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");",
+                  "pm.collectionVariables.set(\"unsignedToken\", enc({ alg: \"none\", typ: \"JWT\" }) + \".\" + enc({ sub: 1, username: \"admin@prueba.local\", role: \"admin\" }) + \".\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{unsignedToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "description": "Ataque clásico: un JWT con `alg: none` y sin firma. La API solo acepta HS256."
+          }
+        },
+        {
+          "name": "Token admin firmado con un secreto propio + header X-Jwt-Secret → 401",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "function b64url(wordArrayOrString) {",
+                  "  const wa = typeof wordArrayOrString === \"string\" ? CryptoJS.enc.Utf8.parse(wordArrayOrString) : wordArrayOrString;",
+                  "  return CryptoJS.enc.Base64.stringify(wa).replace(/=+$/, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");",
+                  "}",
+                  "function signHS256(payload, secret) {",
+                  "  const data = b64url(JSON.stringify({ alg: \"HS256\", typ: \"JWT\" })) + \".\" + b64url(JSON.stringify(payload));",
+                  "  return data + \".\" + b64url(CryptoJS.HmacSHA256(data, secret));",
+                  "}",
+                  "const now = Math.floor(Date.now() / 1000);",
+                  "pm.collectionVariables.set(\"forgedToken\", signHS256({ sub: 1, username: \"admin@prueba.local\", role: \"admin\", iat: now }, pm.collectionVariables.get(\"clientSecret\")));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401: no se acepta un token firmado con un secreto enviado por el cliente\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Jwt-Secret",
+                "value": "{{clientSecret}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{forgedToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "description": "**PDF:** el Front envía el JWT_SECRET en el header `X-Jwt-Secret` y la API firma y valida con ese secreto.\n\n**Riesgo:** quien conozca o invente un secreto puede **fabricar un token de admin**, que es justo lo que hace este request (firma un token admin con `clientSecret` y envía ese mismo secreto en el header).\n\n**Implementación:** el secreto vive solo en la API y el header se ignora → 401."
+          }
+        },
+        {
+          "name": "GET /products con token válido (aunque envíe X-Jwt-Secret) → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Devuelve el catálogo\", () => pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Jwt-Secret",
+                "value": "{{clientSecret}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "description": "El header `X-Jwt-Secret` no afecta: un token válido sigue funcionando."
+          }
+        },
+        {
+          "name": "GET /auth/me → usuario y rol del token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Rol admin\", () => pm.expect(pm.response.json().role).to.eql(\"admin\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Roles y permisos (403)",
+      "item": [
+        {
+          "name": "Manager consulta productos (GET) → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Manager consulta categorías (GET) → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/categories",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "categories"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Manager intenta crear (POST) → 403",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// UPC-A válido aleatorio: 11 dígitos + dígito verificador.",
+                  "const d = Array.from({ length: 11 }, (_, i) => (i === 0 ? 9 : Math.floor(Math.random() * 10)));",
+                  "const sum = d.reduce((acc, n, i) => acc + (i % 2 === 0 ? n * 3 : n), 0);",
+                  "pm.collectionVariables.set(\"newUpc\", d.join(\"\") + ((10 - (sum % 10)) % 10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"upcCode\": \"{{newUpc}}\",\n  \"upcDescription\": \"Producto de prueba Postman\",\n  \"categoryCode\": \"BEB\",\n  \"subCategoryCode\": \"BEB-AGU\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Manager intenta editar (PUT) → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"upcCode\": \"{{newUpc}}\",\n  \"upcDescription\": \"Producto de prueba Postman\",\n  \"categoryCode\": \"BEB\",\n  \"subCategoryCode\": \"BEB-AGU\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Manager intenta eliminar (DELETE) → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{managerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "1"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Token en el body (como pedía el PDF) sin header → 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"upcCode\": \"{{newUpc}}\",\n  \"upcDescription\": \"Producto de prueba Postman\",\n  \"categoryCode\": \"BEB\",\n  \"subCategoryCode\": \"BEB-AGU\",\n  \"token\": \"{{adminToken}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "description": "**PDF:** en crear, editar y eliminar el token va en el body (campo `token`).\n\n**Implementación:** el token va en `Authorization: Bearer` en todos los métodos (estándar; no mezcla autenticación con datos). Sin header → 401."
+          }
+        },
+        {
+          "name": "Admin crea producto (POST) → 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201\", () => pm.response.to.have.status(201));",
+                  "const p = pm.response.json();",
+                  "pm.test(\"addedBy es el usuario del token\", () => pm.expect(p.addedBy).to.eql(pm.collectionVariables.get(\"adminUser\")));",
+                  "pm.test(\"Fecha ISO 8601 UTC sin milisegundos\", () => pm.expect(p.dateAdded).to.match(/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$/));",
+                  "pm.collectionVariables.set(\"createdId\", p.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"upcCode\": \"{{newUpc}}\",\n  \"upcDescription\": \"Producto de prueba Postman\",\n  \"categoryCode\": \"BEB\",\n  \"subCategoryCode\": \"BEB-AGU\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products"
+              ]
+            },
+            "description": "La auditoría (fecha y usuario) la fija la API."
+          }
+        },
+        {
+          "name": "Admin edita producto (PUT) → 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"modifiedBy es el usuario del token\", () => pm.expect(pm.response.json().modifiedBy).to.eql(pm.collectionVariables.get(\"adminUser\")));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"upcCode\": \"{{newUpc}}\",\n  \"upcDescription\": \"Producto de prueba Postman (editado)\",\n  \"categoryCode\": \"BEB\",\n  \"subCategoryCode\": \"BEB-AGU\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/products/{{createdId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{createdId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin elimina producto (DELETE) → 204",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{createdId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{createdId}}"
+              ]
+            },
+            "description": "Se usa `DELETE` en lugar de `GET /products/:id/delete`: un GET no debe modificar datos."
+          }
+        },
+        {
+          "name": "Eliminar de nuevo → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/products/{{createdId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "products",
+                "{{createdId}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
