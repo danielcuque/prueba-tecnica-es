@@ -66,12 +66,14 @@ export function ProductForm({ categories, initialSubCategories = [], product }: 
   const [subCategories, setSubCategories] = useState<SubCategory[]>(initialSubCategories)
   const [loadingSubs, setLoadingSubs] = useState(false)
   const [errors, setErrors] = useState<FieldErrors>({})
+  const [existingProductId, setExistingProductId] = useState<number | null>(null)
   const [formError, setFormError] = useState<{ message: string; requestId?: string } | null>(null)
   const [saving, startSaving] = useTransition()
 
   const set = (field: keyof ProductInput, value: string) => {
     setValues((v) => ({ ...v, [field]: value }))
     setErrors((e) => ({ ...e, [field]: undefined }))
+    if (field === "upcCode") setExistingProductId(null)
   }
 
   /** HU-E3: al cambiar la categoría se recargan sus subcategorías y se limpia la selección. */
@@ -103,6 +105,7 @@ export function ProductForm({ categories, initialSubCategories = [], product }: 
         : await createProductAction(parsed.data)
 
       if (!result.ok) {
+        setExistingProductId(result.existingProductId ?? null)
         if (result.fieldErrors && Object.keys(result.fieldErrors).length) {
           setErrors(result.fieldErrors)
         } else {
@@ -152,7 +155,20 @@ export function ProductForm({ categories, initialSubCategories = [], product }: 
                 aria-invalid={!!errors.upcCode}
               />
               <FieldDescription>12 dígitos del código de barras (UPC-A). Puede empezar con 0.</FieldDescription>
-              <FieldError>{errors.upcCode?.[0]}</FieldError>
+              <FieldError>
+                {errors.upcCode?.[0]}
+                {errors.upcCode && existingProductId && (
+                  <>
+                    {" · "}
+                    <Link
+                      href={`/products/${existingProductId}`}
+                      className="font-medium underline underline-offset-4"
+                    >
+                      Ver producto existente
+                    </Link>
+                  </>
+                )}
+              </FieldError>
             </Field>
 
             <Field data-invalid={!!errors.upcDescription}>

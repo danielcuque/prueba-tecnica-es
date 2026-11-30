@@ -20,6 +20,7 @@ function toActionError<T>(result: Extract<ApiResult<T>, { ok: false }>): ActionR
     message: messages[result.status] ?? result.error.message,
     fieldErrors: result.error.errors,
     requestId: result.error.requestId,
+    existingProductId: result.error.meta?.existingProductId,
   };
 }
 

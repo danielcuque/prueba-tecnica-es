@@ -57,6 +57,7 @@ await page.screenshot({ path: SHOTS + "03-products-admin.png", fullPage: true })
 
 // 4. Búsqueda
 await page.fill("input[aria-label='Buscar productos']", "yogur");
+await page.waitForFunction(() => !/^108 de 108/.test(document.body.innerText.match(/\d+ de \d+ productos/)?.[0] ?? ""));
 const filtered = await page.locator("text=/\\d+ de \\d+ productos/").innerText();
 check("búsqueda filtra", !filtered.startsWith("108 de"), filtered);
 await page.fill("input[aria-label='Buscar productos']", "");
@@ -65,7 +66,7 @@ await page.fill("input[aria-label='Buscar productos']", "");
 await page.getByRole("link", { name: "Nuevo producto" }).click();
 await page.waitForURL("**/products/new");
 await page.getByRole("button", { name: "Guardar" }).click();
-await page.getByText("El UPC es obligatorio").waitFor();
+await page.getByText("El código UPC es obligatorio").waitFor();
 check("front valida obligatorios", (await page.getByText("La categoría es obligatoria").count()) === 1 && (await page.getByText("La subcategoría es obligatoria").count()) === 1);
 check("subcategoría deshabilitada sin categoría", await page.locator("#subCategoryCode").isDisabled());
 await page.screenshot({ path: SHOTS + "04-form-required.png" });
@@ -73,20 +74,20 @@ await page.screenshot({ path: SHOTS + "04-form-required.png" });
 // UPC duplicado (409 desde la API)
 await page.fill("#upcCode", "010433218194");
 await page.click("#categoryCode");
-await page.getByRole("option", { name: "BEB" }).click();
+await page.getByRole("option", { name: "Bebidas" }).click();
 await page.waitForFunction(() => !document.querySelector("#subCategoryCode")?.hasAttribute("disabled"));
 await page.click("#subCategoryCode");
 const subOptions = await page.getByRole("option").allInnerTexts();
-check("HU-E3 subcategorías de BEB", subOptions.every((o) => o.startsWith("BEB-")), subOptions.join(","));
-await page.getByRole("option", { name: "BEB-AGU" }).click();
+check("HU-E3 subcategorías de Bebidas", subOptions.join(",") === "Agua,Energizantes e hidratantes,Gaseosas,Jugos y tés", subOptions.join(","));
+await page.getByRole("option", { name: "Agua", exact: true }).click();
 await page.getByRole("button", { name: "Guardar" }).click();
-await page.getByText("ya existe en el catálogo").waitFor({ timeout: 10000 });
-check("UPC duplicado muestra error en el campo (409)", true);
+await page.getByText("Ya existe un producto con el código UPC 010433218194").waitFor({ timeout: 10000 });
+check("UPC duplicado muestra error en el campo (409) con enlace al producto existente", await page.getByRole("link", { name: "Ver producto existente" }).isVisible());
 await page.screenshot({ path: SHOTS + "05-form-duplicate.png" });
 
 // Cambiar categoría limpia la subcategoría
 await page.click("#categoryCode");
-await page.getByRole("option", { name: "LAC" }).click();
+await page.getByRole("option", { name: "Lácteos" }).click();
 await page.waitForFunction(() => !document.querySelector("#subCategoryCode")?.hasAttribute("disabled"));
 const subText = await page.locator("#subCategoryCode").innerText();
 check("HU-E3 cambiar categoría limpia la subcategoría", subText.includes("Selecciona"), subText);
@@ -94,10 +95,10 @@ check("HU-E3 cambiar categoría limpia la subcategoría", subText.includes("Sele
 // Dígito verificador
 await page.fill("#upcCode", "123456789013");
 await page.click("#subCategoryCode");
-await page.getByRole("option", { name: "LAC-YOG" }).click();
+await page.getByRole("option", { name: "Yogures" }).click();
 await page.getByRole("button", { name: "Guardar" }).click();
-await page.getByText("dígito verificador").waitFor();
-check("front valida dígito verificador", true);
+await page.getByText("(verificador) debería ser 2").waitFor();
+check("front valida dígito verificador e indica el correcto", true);
 
 // Crear válido
 await page.fill("#upcCode", "036000291452");
@@ -115,7 +116,7 @@ await page.screenshot({ path: SHOTS + "06-created.png" });
 await page.getByRole("link", { name: "Ver 036000291452" }).click();
 await page.waitForURL(/\/products\/\d+$/);
 const detail = await page.locator("dl").innerText();
-check("detalle muestra auditoría del usuario", detail.includes("admin@prueba.local") && /\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ/.test(detail));
+check("detalle muestra auditoría del usuario", detail.includes("admin@prueba.local") && /\d{4}-\d\d-\d\d \d\d:\d\d UTC/.test(detail));
 await page.screenshot({ path: SHOTS + "07-detail.png" });
 const productUrl = page.url();
 

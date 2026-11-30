@@ -38,6 +38,7 @@ export interface ApiErrorBody {
   statusCode: number;
   message: string;
   errors?: Record<string, string[]>;
+  meta?: { existingProductId?: number };
   requestId?: string;
 }
 
@@ -46,4 +47,11 @@ export type FieldErrors = Partial<Record<string, string[]>>;
 /** Resultado de una Server Action consumida por un formulario. */
 export type ActionResult<T = undefined> =
   | { ok: true; data: T }
-  | { ok: false; message: string; fieldErrors?: FieldErrors; requestId?: string };
+  | {
+      ok: false;
+      message: string;
+      fieldErrors?: FieldErrors;
+      requestId?: string;
+      /** Id del producto que ya usa el UPC (409). */
+      existingProductId?: number;
+    };
