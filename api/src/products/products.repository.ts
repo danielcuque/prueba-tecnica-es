@@ -2,7 +2,12 @@ import { Inject, Injectable } from '@nestjs/common';
 import { asc, eq } from 'drizzle-orm';
 import type { Database } from '../database/database.module';
 import { DRIZZLE } from '../database/database.module';
-import { NewProductRow, products, subCategories } from '../database/schema';
+import {
+  categories,
+  NewProductRow,
+  products,
+  subCategories,
+} from '../database/schema';
 
 /** Producto con su categoría (derivada de la subcategoría). */
 export interface ProductRecord {
@@ -11,7 +16,9 @@ export interface ProductRecord {
   upcCode: string;
   upcDescription: string;
   categoryCode: string;
+  categoryName: string;
   subCategoryCode: string;
+  subCategoryName: string;
   dateAdded: Date;
   updatedDate: Date;
   addedBy: string;
@@ -24,7 +31,9 @@ const productColumns = {
   upcCode: products.upcCode,
   upcDescription: products.upcDescription,
   categoryCode: subCategories.categoryCode,
+  categoryName: categories.name,
   subCategoryCode: products.subCategoryCode,
+  subCategoryName: subCategories.name,
   dateAdded: products.dateAdded,
   updatedDate: products.updatedDate,
   addedBy: products.addedBy,
@@ -42,7 +51,8 @@ export class ProductsRepository {
       .innerJoin(
         subCategories,
         eq(products.subCategoryCode, subCategories.code),
-      );
+      )
+      .innerJoin(categories, eq(subCategories.categoryCode, categories.code));
   }
 
   findAll(): Promise<ProductRecord[]> {

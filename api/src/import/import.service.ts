@@ -1,5 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
-import { count } from 'drizzle-orm';
+import { and, count, eq } from 'drizzle-orm';
 import { readFile } from 'node:fs/promises';
 import type { Database } from '../database/database.module';
 import { DRIZZLE } from '../database/database.module';
@@ -10,6 +10,7 @@ import {
   subCategories,
 } from '../database/schema';
 import { UsersService } from '../users/users.service';
+import { CATEGORY_NAMES, SUB_CATEGORY_NAMES } from './catalog-names';
 import { buildImportPlan, PlannedRow } from './import-plan';
 
 export interface ImportSummary {
@@ -57,7 +58,12 @@ export class ImportService {
       const insertedCategories = plan.categories.length
         ? await tx
             .insert(categories)
-            .values(plan.categories.map((code) => ({ code, name: code })))
+            .values(
+              plan.categories.map((code) => ({
+                code,
+                name: CATEGORY_NAMES[code] ?? code,
+              })),
+            )
             .onConflictDoNothing()
             .returning({ code: categories.code })
         : [];
@@ -68,13 +74,36 @@ export class ImportService {
             .values(
               plan.subCategories.map((s) => ({
                 code: s.code,
-                name: s.code,
+                name: SUB_CATEGORY_NAMES[s.code] ?? s.code,
                 categoryCode: s.categoryCode,
               })),
             )
             .onConflictDoNothing()
             .returning({ code: subCategories.code })
         : [];
+
+      // Si una categoría se creó antes sin nombre (nombre = código), se completa.
+      // Un nombre ya personalizado no se toca.
+      for (const code of plan.categories) {
+        const name = CATEGORY_NAMES[code];
+        if (name) {
+          await tx
+            .update(categories)
+            .set({ name })
+            .where(and(eq(categories.code, code), eq(categories.name, code)));
+        }
+      }
+      for (const { code } of plan.subCategories) {
+        const name = SUB_CATEGORY_NAMES[code];
+        if (name) {
+          await tx
+            .update(subCategories)
+            .set({ name })
+            .where(
+              and(eq(subCategories.code, code), eq(subCategories.name, code)),
+            );
+        }
+      }
 
       const insertedProducts = plan.products.length
         ? await tx

@@ -16,7 +16,9 @@ export interface ProductResponse {
   upcCode: string;
   upcDescription: string;
   categoryCode: string;
+  categoryName: string;
   subCategoryCode: string;
+  subCategoryName: string;
   dateAdded: string;
   updatedDate: string;
   addedBy: string;
