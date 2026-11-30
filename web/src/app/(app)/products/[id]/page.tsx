@@ -1,0 +1,77 @@
+import Link from "next/link"
+import { notFound, redirect } from "next/navigation"
+import { ArrowLeft, Pencil } from "lucide-react"
+import { ApiErrorAlert } from "@/components/api-error-alert"
+import { DeleteProductButton } from "@/components/delete-product-button"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Separator } from "@/components/ui/separator"
+import { apiFetch } from "@/lib/api"
+import { requireUser } from "@/lib/session"
+import type { Product } from "@/lib/types"
+
+export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const user = await requireUser()
+  const { id } = await params
+  const result = await apiFetch<Product>(`/products/${encodeURIComponent(id)}`)
+
+  if (!result.ok) {
+    if (result.status === 401) redirect("/session-expired")
+    if (result.status === 404 || result.status === 400) notFound()
+    return <ApiErrorAlert error={result.error} />
+  }
+
+  const p = result.data
+  const rows: Array<[string, React.ReactNode]> = [
+    ["Id", p.id],
+    ["UpcCode", <span key="upc" className="font-mono">{p.upcCode}</span>],
+    ["UpcDescription", p.upcDescription || <em key="d" className="text-muted-foreground">(sin descripción)</em>],
+    ["Categoría", <Badge key="c" variant="outline">{p.categoryCode}</Badge>],
+    ["SubCategoría", <Badge key="s" variant="secondary">{p.subCategoryCode}</Badge>],
+    ["DateAdded", <span key="da" className="font-mono text-sm">{p.dateAdded}</span>],
+    ["AddedBy", p.addedBy],
+    ["UpdatedDate", <span key="ud" className="font-mono text-sm">{p.updatedDate}</span>],
+    ["ModifiedBy", p.modifiedBy],
+    ["Id en archivo de origen", p.sourceId ?? "—"],
+  ]
+
+  return (
+    <div className="mx-auto flex max-w-3xl flex-col gap-4">
+      <Button variant="ghost" size="sm" className="self-start" asChild>
+        <Link href="/products">
+          <ArrowLeft />
+          Volver al listado
+        </Link>
+      </Button>
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-xl">{p.upcDescription || p.upcCode}</CardTitle>
+          <CardDescription>Detalle del producto</CardDescription>
+          {user.role === "admin" && (
+            <CardAction className="flex gap-2">
+              <Button variant="outline" size="sm" asChild>
+                <Link href={`/products/${p.id}/edit`}>
+                  <Pencil />
+                  Editar
+                </Link>
+              </Button>
+              <DeleteProductButton product={p} redirectTo="/products" />
+            </CardAction>
+          )}
+        </CardHeader>
+        <Separator />
+        <CardContent>
+          <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-[max-content_1fr]">
+            {rows.map(([label, value]) => (
+              <div key={label} className="contents">
+                <dt className="text-sm text-muted-foreground">{label}</dt>
+                <dd className="text-sm">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
