@@ -3,7 +3,6 @@
 import { useRef } from "react"
 import { LogOut } from "lucide-react"
 import { logoutAction } from "@/app/actions/auth"
-import { Badge } from "@/components/ui/badge"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -43,14 +42,15 @@ export function UserMenu({ username, role }: { username: string; role: Role }) {
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-64">
-          <DropdownMenuLabel className="flex flex-col gap-1.5 font-normal">
+          <DropdownMenuLabel className="flex flex-col gap-0.5 font-normal">
             <span className="truncate text-sm font-medium text-foreground">{username}</span>
-            <Badge variant={role === "admin" ? "default" : "secondary"} className="w-fit">
-              {ROLE_LABELS[role]}
-            </Badge>
+            <span className="text-xs text-muted-foreground">{ROLE_LABELS[role]}</span>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => formRef.current?.requestSubmit()}>
+          <DropdownMenuItem
+            className="cursor-pointer"
+            onSelect={() => formRef.current?.requestSubmit()}
+          >
             <LogOut />
             Cerrar sesión
           </DropdownMenuItem>
