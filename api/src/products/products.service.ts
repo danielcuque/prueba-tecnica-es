@@ -138,10 +138,12 @@ export class ProductsService {
   private async assertUpcAvailable(upcCode: string, exceptId?: number) {
     const existingId = await this.repo.findIdByUpc(upcCode);
     if (existingId !== undefined && existingId !== exceptId) {
-      const message = `El upcCode ${upcCode} ya existe en el catálogo`;
+      const message = `Ya existe un producto con el código UPC ${upcCode}`;
       throw new ConflictException({
         message,
         errors: { upcCode: [message] },
+        // Permite al Front enlazar al producto que ya usa ese UPC.
+        meta: { existingProductId: existingId },
       });
     }
   }

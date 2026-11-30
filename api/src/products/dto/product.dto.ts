@@ -8,7 +8,11 @@ import {
   ValidateBy,
   ValidationOptions,
 } from 'class-validator';
-import { hasValidUpcCheckDigit, isValidUpcFormat } from '../../common/upc';
+import {
+  expectedUpcCheckDigit,
+  hasValidUpcCheckDigit,
+  isValidUpcFormat,
+} from '../../common/upc';
 
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
@@ -42,29 +46,32 @@ export class ProductDto {
   // class-validator evalúa los decoradores de abajo hacia arriba y, con
   // stopAtFirstError, reporta solo el primero que falla: obligatorio -> texto -> formato.
   @IsUpcCheckDigitValid({
-    message: 'upcCode no es un UPC-A válido (dígito verificador incorrecto)',
+    message: ({ value }) =>
+      `El código UPC no es válido: el último dígito (verificador) debería ser ${expectedUpcCheckDigit(String(value).slice(0, 11))}`,
   })
   @Matches(/^\d{12}$/, {
-    message: 'upcCode debe tener exactamente 12 dígitos numéricos',
+    message: 'El código UPC debe tener exactamente 12 dígitos',
   })
-  @IsString({ message: 'upcCode debe ser texto' })
-  @IsNotEmpty({ message: 'upcCode es obligatorio' })
+  @IsString({ message: 'El código UPC debe ser texto' })
+  @IsNotEmpty({ message: 'El código UPC es obligatorio' })
   @Transform(trim)
   upcCode!: string;
 
   @IsOptional()
   @Transform(trim)
-  @IsString({ message: 'upcDescription debe ser texto' })
-  @MaxLength(255, { message: 'upcDescription admite máximo 255 caracteres' })
+  @IsString({ message: 'La descripción debe ser texto' })
+  @MaxLength(255, {
+    message: 'La descripción admite máximo 255 caracteres',
+  })
   upcDescription?: string;
 
-  @IsString({ message: 'categoryCode debe ser texto' })
-  @IsNotEmpty({ message: 'categoryCode es obligatorio' })
+  @IsString({ message: 'La categoría debe ser texto' })
+  @IsNotEmpty({ message: 'La categoría es obligatoria' })
   @Transform(trimUpper)
   categoryCode!: string;
 
-  @IsString({ message: 'subCategoryCode debe ser texto' })
-  @IsNotEmpty({ message: 'subCategoryCode es obligatorio' })
+  @IsString({ message: 'La subcategoría debe ser texto' })
+  @IsNotEmpty({ message: 'La subcategoría es obligatoria' })
   @Transform(trimUpper)
   subCategoryCode!: string;
 }

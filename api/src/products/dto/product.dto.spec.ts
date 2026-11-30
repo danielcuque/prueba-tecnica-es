@@ -40,9 +40,9 @@ describe('ProductDto (validación de la API)', () => {
   it('indica cada campo obligatorio faltante con un solo mensaje', async () => {
     const errors = await fieldErrors({});
     expect(errors).toEqual({
-      upcCode: ['upcCode es obligatorio'],
-      categoryCode: ['categoryCode es obligatorio'],
-      subCategoryCode: ['subCategoryCode es obligatorio'],
+      upcCode: ['El código UPC es obligatorio'],
+      categoryCode: ['La categoría es obligatoria'],
+      subCategoryCode: ['La subcategoría es obligatoria'],
     });
   });
 
@@ -53,7 +53,8 @@ describe('ProductDto (validación de la API)', () => {
 
   it('rechaza un UPC con dígito verificador incorrecto', async () => {
     const errors = await fieldErrors({ ...valid, upcCode: '123456789013' });
-    expect(errors.upcCode[0]).toMatch(/dígito verificador/);
+    // 12345678901 -> el dígito verificador correcto es 2
+    expect(errors.upcCode[0]).toMatch(/verificador\) debería ser 2/);
   });
 
   it.each(['dateAdded', 'addedBy', 'updatedDate', 'modifiedBy', 'token'])(

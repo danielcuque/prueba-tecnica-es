@@ -16,6 +16,8 @@ export interface ErrorBody {
   message: string;
   /** Errores por campo (solo en validaciones). */
   errors?: Record<string, string[]>;
+  /** Datos adicionales para el cliente (ej. id del producto en conflicto). */
+  meta?: Record<string, unknown>;
   path: string;
   timestamp: string;
   requestId?: string;
@@ -52,12 +54,13 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const res = ctx.getResponse<Response>();
     const requestId = req.headers[REQUEST_ID_HEADER] as string | undefined;
 
-    const { status, message, errors } = this.describe(exception);
+    const { status, message, errors, meta } = this.describe(exception);
     const body: ErrorBody = {
       statusCode: status,
       error: STATUS_CODES[status] ?? 'Error',
       message,
       ...(errors && { errors }),
+      ...(meta && { meta }),
       path: req.originalUrl,
       timestamp: new Date().toISOString(),
       requestId,
@@ -76,6 +79,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     status: number;
     message: string;
     errors?: Record<string, string[]>;
+    meta?: Record<string, unknown>;
   } {
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
@@ -84,11 +88,12 @@ export class AllExceptionsFilter implements ExceptionFilter {
       const r = response as {
         message?: string | string[];
         errors?: Record<string, string[]>;
+        meta?: Record<string, unknown>;
       };
       const message = Array.isArray(r.message)
         ? r.message.join('; ')
         : (r.message ?? exception.message);
-      return { status, message, errors: r.errors };
+      return { status, message, errors: r.errors, meta: r.meta };
     }
 
     // JSON mal formado en el body (body-parser de Express)
