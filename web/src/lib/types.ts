@@ -12,7 +12,9 @@ export interface Product {
   upcCode: string;
   upcDescription: string;
   categoryCode: string;
+  categoryName: string;
   subCategoryCode: string;
+  subCategoryName: string;
   /** ISO 8601 UTC, ej. 2026-01-15T14:30:00Z */
   dateAdded: string;
   updatedDate: string;
