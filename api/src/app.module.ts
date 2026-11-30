@@ -3,6 +3,7 @@ import { AuthModule } from './auth/auth.module';
 import { CatalogModule } from './catalog/catalog.module';
 import { AppConfigModule } from './config/config';
 import { DatabaseModule } from './database/database.module';
+import { HealthModule } from './health/health.module';
 import { ProductsModule } from './products/products.module';
 import { UsersModule } from './users/users.module';
 
@@ -14,6 +15,7 @@ import { UsersModule } from './users/users.module';
     AuthModule,
     CatalogModule,
     ProductsModule,
+    HealthModule,
   ],
 })
 export class AppModule {}
