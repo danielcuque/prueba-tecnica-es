@@ -16,6 +16,11 @@ Mensajes que envié mientras el agente trabajaba, en orden, y su efecto.
 | 10 | "¿Las categorías no tienen nombre?" | Revisión del formulario | El CSV solo trae códigos; se agregaron nombres deducidos de los productos y se documentó como supuesto |
 | 11 | "Mejora los códigos de error" | Revisión del formulario | Mensajes en lenguaje de negocio, dígito verificador esperado y enlace al producto que ya usa el UPC |
 | 12 | Panel de usuarios/roles y sidebar | Pregunta de alcance | El agente señaló que el enunciado los deja **fuera del alcance** antes de implementarlos |
+| 13 | `genera la coleccion para postman para probar estas validaciones de autenticacion` (con la sección 7 del PDF) | Preparación de la defensa | Colección de 25 requests / 41 aserciones generada por script, ejecutada con Newman y agregada a la CI |
+| 14 | `agrega el sidebar con categorías y bitácora de carga` | Tras la discusión de alcance | Tres subagentes en paralelo (API, sidebar + categorías, bitácora) con un contrato de API fijado antes; ver [`../planes/04-plan-modulos.md`](../planes/04-plan-modulos.md) |
+| 15 | `vi que me dijiste no hiciste lo que pedia el PO, por que?` | Preparación de la defensa | Explicación requisito por requisito: necesidad de negocio, riesgo y alternativa implementada |
+| 16 | `si, haz que el GET también funcione` → `mejor revierte lo que puede causar problemas de seguridad` | Decisión sobre el login por GET | Se implementó con headers de desuso y luego se revirtió antes del commit; se mantiene el 405 |
+| 17 | `actualiza el readme y la carpeta ia con estos cambios` | Cierre | Este documento, el README (Funcionalidades, endpoints, supuestos) y el plan 04 |
 
 ## Extractos relevantes de la conversación
 

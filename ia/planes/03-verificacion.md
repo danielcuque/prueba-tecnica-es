@@ -32,7 +32,7 @@ Todo lo que se afirma en el README se comprobó ejecutándolo.
 
 ```
 Test Suites: 5 passed, 5 total
-Tests:       59 passed, 59 total
+Tests:       61 passed, 61 total
 ```
 
 ## 4. Front con Playwright (Chromium headless)

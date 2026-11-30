@@ -10,11 +10,32 @@ carga inicial desde CSV, API REST con autenticación JWT y roles, y un Front par
 | API | Node.js 22 · **NestJS 11** · **Drizzle ORM** · class-validator · JWT HS256 |
 | Front | **Next.js 15** (App Router, Server Actions) · React 19 · **shadcn/ui** · Tailwind CSS 4 |
 | Base de datos | **PostgreSQL 16** (`docker-compose.yml` entregado, extendido) |
-| Pruebas | Jest (59 pruebas unitarias) |
+| Pruebas | Jest (61 pruebas unitarias) · Postman/Newman · Playwright |
 
 > **Importante:** varios requisitos del enunciado se implementaron de forma distinta por razones de
 > seguridad o integridad de datos. Están justificados en [Supuestos y decisiones](#supuestos-y-decisiones).
 > El uso de IA está documentado en [`ia/`](ia/README.md).
+
+## Funcionalidades
+
+La aplicación tiene un **sidebar** con tres módulos:
+
+| Módulo | Ruta | Qué permite | Roles |
+|---|---|---|---|
+| **Productos** | `/products` | Listado con búsqueda, filtro de categoría con búsqueda, orden por columna y filas virtualizadas; detalle; alta, edición e historial en un modal; eliminación con confirmación | Consultar: admin y manager · Escribir: admin |
+| **Categorías** | `/categories` | Consulta de solo lectura de categorías → subcategorías con conteo de productos; cada una enlaza al listado filtrado | admin, manager |
+| **Bitácora de carga** | `/import-log` | Resultado de la última carga del CSV: resumen por estado (cargado, reparado, duplicado, rechazado) y cada registro con su motivo y su línea original | admin, manager |
+
+Otros detalles de la interfaz:
+
+* Login con un botón para mostrar u ocultar la contraseña.
+* Menú de usuario (avatar) con correo, rol y cierre de sesión.
+* Validación inmediata en el formulario: indica cuál debería ser el dígito verificador del UPC y, si el UPC ya
+  existe, enlaza al producto que lo usa.
+* Categorías y subcategorías por nombre (Bebidas, Leches…) además de su código.
+
+No se implementaron el CRUD de categorías ni la administración de usuarios y roles desde el Front porque el
+enunciado los declara **fuera del alcance** (sección 6).
 
 ---
 
@@ -181,9 +202,10 @@ Todos exigen `Authorization: Bearer <token>`, salvo los marcados como públicos.
 | POST | `/products` | Crea (`upcCode`, `upcDescription`, `categoryCode`, `subCategoryCode`) | admin |
 | PUT | `/products/:id` | Reemplaza los campos editables | admin |
 | DELETE | `/products/:id` | Elimina (204) | admin |
-| GET | `/categories` | Categorías | admin, manager |
-| GET | `/categories/:categoryCode/subcategories` | Subcategorías de una categoría | admin, manager |
+| GET | `/categories` | Categorías con número de subcategorías y de productos | admin, manager |
+| GET | `/categories/:categoryCode/subcategories` | Subcategorías de una categoría, con número de productos | admin, manager |
 | GET | `/subcategories/:subCategoryCode` | Subcategoría con su categoría y sus productos | admin, manager |
+| GET | `/import/rows` | Bitácora de la última carga: resumen por estado y cada registro con su motivo | admin, manager |
 | GET | `/health` | Estado de la API y de PostgreSQL (503 si la BD no responde) | Público |
 
 Respuestas de error uniformes:
@@ -213,7 +235,7 @@ Respuestas de error uniformes:
 
 ```bash
 cd api
-npm test          # 59 pruebas unitarias (Jest)
+npm test          # 61 pruebas unitarias (Jest)
 npm run test:cov  # con cobertura
 ```
 
@@ -227,7 +249,7 @@ Cada push a `main` ejecuta [GitHub Actions](.github/workflows/ci.yml):
 
 | Job | Qué verifica |
 |---|---|
-| API | ESLint, build y las 59 pruebas unitarias |
+| API | ESLint, build y las 61 pruebas unitarias |
 | Web | ESLint y build de Next.js |
 | Docker | Instalación desde cero (`docker compose up --wait`), carga inicial, idempotencia de una segunda carga y smoke test: `/health`, login, 108 productos, 401 sin token, 403 manager, 409 UPC duplicado, 201 alta, Front en `/login` |
 
@@ -272,6 +294,10 @@ cumplió el **objetivo de negocio** y se cambió la **forma técnica**:
 | Cargar "todas las filas tal como vienen" | Contradice UPC único, campos obligatorios y subcategoría ↔ categoría | Solo las filas válidas entran al catálogo; **todas** quedan registradas en `import_rows` con su motivo |
 | `POST /load` sin token | Cualquiera podría alterar el catálogo | La carga es un comando (`npm run load`); no hay endpoint |
 
+Sobre el login por `GET`, se evaluó habilitarlo por compatibilidad con el contrato del enunciado (con headers
+`Deprecation` y sin registrar las credenciales), pero se **descartó**: las credenciales seguirían quedando en
+los logs de acceso y en el historial del navegador. Se mantiene el 405 explicativo.
+
 Otros supuestos:
 
 * **Subcategoría ↔ categoría:** el CSV sigue la convención `<CAT>-<SUB>` (ej. `LAC-LEC`). Se usa esa
@@ -287,6 +313,12 @@ Otros supuestos:
 * **Huecos en los ids:** `ON CONFLICT DO NOTHING` consume valores de la secuencia, así que los ids de productos
   creados después de una recarga pueden no ser consecutivos. No afecta la funcionalidad.
 * **PUT en lugar de PATCH:** la edición reemplaza los campos editables (los tres obligatorios siempre se envían).
+* **Bitácora visible para ambos roles:** es información de solo consulta, igual que el catálogo.
+* **Virtualización en lugar de paginación:** el listado carga el catálogo completo (requisito: "todos los
+  productos") y solo renderiza las filas visibles. Con un catálogo de miles de productos, el siguiente paso sería
+  paginar y filtrar en la API.
+* **Sin debounce en la búsqueda:** el filtro es local, sin peticiones por tecla; se usa `useDeferredValue` para
+  que escribir siga fluido.
 
 ## Estructura
 
@@ -298,9 +330,9 @@ Otros supuestos:
 │   ├── drizzle/         # migraciones SQL generadas por drizzle-kit
 │   └── src/
 │       ├── auth/        # login, guards globales (JWT + roles), decoradores
-│       ├── catalog/     # categorías (solo lectura)
+│       ├── catalog/     # categorías y subcategorías (solo lectura, con conteos)
 │       ├── products/    # CRUD + subcategoría con productos
-│       ├── import/      # validador de filas, plan de carga, servicio y comando CLI
+│       ├── import/      # validador, plan de carga, servicio, comando CLI y GET /import/rows
 │       ├── users/       # usuarios (bcrypt) + comando de reseteo
 │       ├── health/      # GET /health
 │       ├── common/      # filtro de errores, validación, fechas, UPC
@@ -308,9 +340,13 @@ Otros supuestos:
 ├── web/                 # Next.js + shadcn/ui
 │   └── src/
 │       ├── app/actions/ # Server Actions (login, logout, CRUD)
-│       ├── app/(app)/   # pantallas protegidas
-│       ├── components/  # tabla, formulario, diálogos
+│       ├── app/(app)/   # pantallas protegidas: products, categories, import-log
+│       ├── components/  # sidebar, menú de usuario, tablas, formulario, diálogos
 │       └── lib/         # cliente de API (solo servidor), sesión, validación
+├── docs/
+│   ├── capturas/        # capturas de pantalla
+│   └── postman/         # colección de autenticación y roles + generador
+├── .github/workflows/   # CI: lint, build, pruebas, Docker desde cero y Postman
 └── ia/                  # documentación del uso de IA
 ```
 
@@ -318,7 +354,8 @@ Otros supuestos:
 
 ![Login](docs/capturas/login.png)
 
-| Admin | Manager (solo lectura) |
+| Admin | Manager |
 |---|---|
 | ![Listado admin](docs/capturas/productos-admin.png) | ![Listado manager](docs/capturas/productos-manager.png) |
 | ![UPC duplicado](docs/capturas/formulario-upc-duplicado.png) | ![Detalle](docs/capturas/detalle.png) |
+| ![Categorías](docs/capturas/categorias.png) | ![Bitácora de carga](docs/capturas/bitacora.png) |

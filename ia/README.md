@@ -6,6 +6,8 @@
 |---|---|
 | **Claude Code** (CLI, modelo Claude Opus 5.5) | Agente principal: análisis del PDF y del CSV, plan, implementación de API y Front, pruebas, Docker y documentación |
 | **Playwright** (lo ejecutó el agente) | Verificación end-to-end del Front en un navegador headless con capturas de pantalla |
+| **Subagentes de Claude Code** | Tareas en paralelo con archivos asignados y un contrato de API fijado antes (ver [`planes/04-plan-modulos.md`](planes/04-plan-modulos.md)); el agente principal integró, verificó y commiteó |
+| **Newman** (CLI de Postman) | Ejecutar la colección de autenticación localmente y en la CI |
 
 No se usaron Copilot, ChatGPT ni Cursor.
 
@@ -20,7 +22,7 @@ No se usaron Copilot, ChatGPT ni Cursor.
 3. **Ajustes de dirección durante la sesión** ([`prompts/02-indicaciones-durante-la-sesion.md`](prompts/02-indicaciones-durante-la-sesion.md)):
    cambiar el ORM a Drizzle, usar un template de shadcn para el Front y probar en navegador.
 4. **Commits incrementales** por funcionalidad (Conventional Commits), cada uno compilado y probado antes.
-5. **Verificación con evidencia**, no por inspección: `curl` contra la API real, 59 pruebas unitarias,
+5. **Verificación con evidencia**, no por inspección: `curl` contra la API real, 61 pruebas unitarias,
    28 verificaciones end-to-end con Playwright y una instalación desde cero con Docker
    ([`planes/03-verificacion.md`](planes/03-verificacion.md)).
 
@@ -33,6 +35,10 @@ No se usaron Copilot, ChatGPT ni Cursor.
 | TypeORM como ORM | **Drizzle ORM** | Esquema en TypeScript sin decoradores en las entidades, tipos inferidos, migraciones SQL legibles con `drizzle-kit` y SQL explícito para la carga idempotente (`onConflictDoNothing`) |
 | Front con Tailwind y componentes propios | **shadcn/ui** (bloque `login-01` + componentes) | Componentes accesibles y consistentes sin invertir tiempo en diseño |
 | Ninguna verificación en navegador | **Probar el Front en un navegador** | No había MCP de Chrome disponible, así que el agente usó Playwright headless con capturas |
+| Habilitar el login por `GET` por compatibilidad con el PDF (con headers de desuso y sin registrar credenciales) | **Revertirlo** antes de hacer commit | Aunque reducía el riesgo, las credenciales seguían quedando en logs y en el historial. Prioricé la seguridad sobre el contrato literal |
+| (Yo pregunté) panel de usuarios, roles y permisos con sidebar | **No construir la administración de usuarios/roles**; sidebar solo con módulos en alcance (Productos, Categorías de solo lectura, Bitácora de carga) | El enunciado los declara fuera del alcance (sección 6) |
+| (Yo pregunté) desplegar en Vercel | **No desplegar** | Los evaluadores levantan con Docker; desplegar API + BD aparte agrega riesgo y expone credenciales de prueba |
+| Mensajes de error con nombres técnicos (`upcCode es obligatorio`) | **Lenguaje de negocio** ("El código UPC es obligatorio") | Los ve el usuario final; además se indica el dígito verificador esperado y se enlaza al producto con el UPC repetido |
 
 ### Propuestas de la IA que acepté (después de revisarlas)
 
@@ -76,6 +82,10 @@ También acepté:
 | La fuente salía serif: las variables de `next/font` estaban en `<body>` y `font-sans` se aplica en `<html>` | Revisión visual de las capturas | Se movieron las variables a `<html>` |
 | En Git Bash (Windows) la ruta `/data/...` se convertía en `C:/Program Files/Git/data/...` | Falló la carga en Docker | `CSV_PATH` en el compose; el comando no necesita argumentos |
 | Un comando `taskkill` con filtro demasiado amplio para detener un proceso local | Revisión propia del agente | Se verificó que no afectó otros procesos y se usó PID explícito en adelante |
+| Una API arrancada en segundo plano quedó huérfana ocupando el puerto 3000 | Al liberar puertos para la demo | Se detuvo por PID y se informó |
+| Commit de un subagente (historial en modal) sin el componente `dialog.tsx` que usaba: ese commit no compilaba solo | Revisión de los commits antes del push | `git commit --fixup` + autosquash para que cada commit compile |
+| Componentes de shadcn con `cursor-default` en las opciones de menús y selects | Revisión manual de la UI | Se cambió a `cursor-pointer` y se verificó el cursor calculado con Playwright |
+| `w-[--radix-popover-trigger-width]` (sintaxis de Tailwind 3) no aplicaba en Tailwind 4 | Captura del filtro de categorías | Sintaxis `w-(--radix-popover-trigger-width)` |
 
 ### Qué descarté
 
@@ -97,7 +107,8 @@ ia/
 ├── planes/
 │   ├── 01-plan-inicial.md                     # plan previo al código (análisis CSV, decisiones, arquitectura)
 │   ├── 02-plan-frontend.md                    # diseño del Front (BFF, sesión, pantallas)
-│   └── 03-verificacion.md                     # cómo se verificó y resultados
+│   ├── 03-verificacion.md                     # cómo se verificó y resultados
+│   └── 04-plan-modulos.md                     # sidebar, categorías y bitácora: contrato y trabajo en paralelo
 └── verificacion/
     └── e2e-playwright.mjs                     # script end-to-end usado para validar el Front
 ```
