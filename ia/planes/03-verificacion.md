@@ -83,3 +83,10 @@ docker compose exec api npm run load:prod
 
 API `healthy`, `GET /health` → `{"status":"ok","api":"up","database":"up",...}`, y las 27 verificaciones
 de Playwright pasan contra los contenedores.
+
+## 6. Integración continua (GitHub Actions)
+
+Pipeline en [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), con tres jobs: API (lint, build y pruebas),
+Web (lint y build) y Docker (instalación desde cero, carga, idempotencia y smoke test de la API y el Front).
+La primera ejecución pasó en verde. Se actualizaron `actions/checkout` y `actions/setup-node` a v5 porque
+v4 corre sobre Node 20, que GitHub marcó como obsoleto en los runners.

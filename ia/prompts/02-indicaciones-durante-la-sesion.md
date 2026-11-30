@@ -8,6 +8,7 @@ Mensajes que envié mientras el agente trabajaba, en orden, y su efecto.
 | 2 | `para el frontend, usa algun template de shadcn + nextjs` | Antes de empezar el Front | Se inicializó shadcn/ui (estilo radix-nova) y se partió del bloque `login-01` para el login; tabla, formularios y diálogos con componentes de shadcn |
 | 3 | `saldre asi que intenta avanzar de manera independiente lo maximo posible hasta que regrese` | Con la carga inicial terminada | El agente siguió de forma autónoma: auth, CRUD, pruebas, Front, Docker y documentación, con commits incrementales y push |
 | 4 | `si puedes, abre un mcp de chrome para probar` | Durante el Front | No había un MCP de Chrome conectado en la sesión; el agente instaló Playwright en un directorio temporal y verificó el Front en Chromium headless (ver [`../planes/03-verificacion.md`](../planes/03-verificacion.md)) |
+| 5 | `se pueden correr pipelines de gh en mi cuenta personal?` → `si, agrégala` | Con todo terminado | El agente confirmó que Actions estaba habilitado (gratis en repos públicos) y agregó un pipeline de CI con lint, build, pruebas y un smoke test con Docker. Vigiló la primera ejecución hasta verla en verde |
 
 ## Extractos relevantes de la conversación
 

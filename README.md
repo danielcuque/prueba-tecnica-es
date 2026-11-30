@@ -1,5 +1,7 @@
 # Catálogo de Productos UPC
 
+[![CI](https://github.com/danielcuque/prueba-tecnica-es/actions/workflows/ci.yml/badge.svg)](https://github.com/danielcuque/prueba-tecnica-es/actions/workflows/ci.yml)
+
 Aplicación full-stack para administrar un catálogo de productos identificados por código UPC:
 carga inicial desde CSV, API REST con autenticación JWT y roles, y un Front para consultar y administrar.
 
@@ -199,6 +201,16 @@ npm run test:cov  # con cobertura
 Cubren: campos obligatorios, UPC-A (formato y dígito verificador), UPC único (409), subcategoría vs.
 categoría, 404, auditoría fijada por la API, login HS256 con rol y expiración, 401 genérico, tokens
 falsificados y `alg: none`, permisos por rol (403) y la carga completa de `data/productos.csv`.
+
+### Integración continua
+
+Cada push a `main` ejecuta [GitHub Actions](.github/workflows/ci.yml):
+
+| Job | Qué verifica |
+|---|---|
+| API | ESLint, build y las 59 pruebas unitarias |
+| Web | ESLint y build de Next.js |
+| Docker | Instalación desde cero (`docker compose up --wait`), carga inicial, idempotencia de una segunda carga y smoke test: `/health`, login, 108 productos, 401 sin token, 403 manager, 409 UPC duplicado, 201 alta, Front en `/login` |
 
 Además, el flujo completo del Front (login, CRUD, roles, validaciones, logout) se verificó con un
 script de Playwright: ver [`ia/planes/03-verificacion.md`](ia/planes/03-verificacion.md).
