@@ -12,10 +12,10 @@ import type { Product } from "@/lib/types"
 export default async function ProductsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ forbidden?: string }>
+  searchParams: Promise<{ forbidden?: string; category?: string; q?: string }>
 }) {
   const user = await requireUser()
-  const { forbidden } = await searchParams
+  const { forbidden, category, q } = await searchParams
   const result = await apiFetch<Product[]>("/products")
   if (!result.ok && result.status === 401) redirect("/session-expired")
 
@@ -43,7 +43,14 @@ export default async function ProductsPage({
         )}
       </div>
       {result.ok ? (
-        <ProductsTable products={result.data} isAdmin={isAdmin} />
+        <ProductsTable
+          // Remonta la tabla si cambian los filtros de la URL (navegación desde Categorías).
+          key={`${category ?? ""}|${q ?? ""}`}
+          products={result.data}
+          isAdmin={isAdmin}
+          initialCategory={category?.toUpperCase()}
+          initialQuery={q}
+        />
       ) : (
         <ApiErrorAlert error={result.error} />
       )}

@@ -55,3 +55,19 @@ export type ActionResult<T = undefined> =
       /** Id del producto que ya usa el UPC (409). */
       existingProductId?: number;
     };
+
+/** GET /categories (con conteos). */
+export interface CategorySummary {
+  code: string;
+  name: string;
+  subCategoryCount: number;
+  productCount: number;
+}
+
+/** GET /categories/:code/subcategories (con conteo de productos). */
+export interface SubCategorySummary {
+  code: string;
+  name: string;
+  categoryCode: string;
+  productCount: number;
+}

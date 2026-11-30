@@ -50,9 +50,20 @@ const COLUMNS: Array<{ key: SortKey; label: string; className?: string }> = [
 /** Alto estimado de una fila; el virtualizador mide la real al renderizar. */
 const ROW_HEIGHT = 49
 
-export function ProductsTable({ products, isAdmin }: { products: Product[]; isAdmin: boolean }) {
-  const [query, setQuery] = useState("")
-  const [category, setCategory] = useState<string | null>(null)
+export function ProductsTable({
+  products,
+  isAdmin,
+  initialCategory,
+  initialQuery,
+}: {
+  products: Product[]
+  isAdmin: boolean
+  /** Filtros iniciales desde la URL (?category=BEB&q=Agua), ej. al llegar desde Categorías. */
+  initialCategory?: string
+  initialQuery?: string
+}) {
+  const [query, setQuery] = useState(initialQuery ?? "")
+  const [category, setCategory] = useState<string | null>(initialCategory ?? null)
   const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" }>({
     key: "updatedDate",
     dir: "desc",
