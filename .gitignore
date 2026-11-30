@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.next/
+coverage/
+*.log
+.DS_Store
+.vercel/
+# .env se versiona a propósito (requisito de la prueba: el evaluador debe poder levantar sin configurar nada)
