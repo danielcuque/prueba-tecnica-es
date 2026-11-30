@@ -79,7 +79,19 @@ export class ImportService {
       const insertedProducts = plan.products.length
         ? await tx
             .insert(products)
-            .values(plan.products.map(({ categoryCode: _category, ...p }) => p))
+            .values(
+              // La categoría no se guarda en products: se deriva de la subcategoría.
+              plan.products.map((p) => ({
+                sourceId: p.sourceId,
+                upcCode: p.upcCode,
+                upcDescription: p.upcDescription,
+                subCategoryCode: p.subCategoryCode,
+                dateAdded: p.dateAdded,
+                updatedDate: p.updatedDate,
+                addedBy: p.addedBy,
+                modifiedBy: p.modifiedBy,
+              })),
+            )
             .onConflictDoNothing({ target: products.upcCode })
             .returning({ upcCode: products.upcCode })
         : [];
