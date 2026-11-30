@@ -16,7 +16,7 @@ import type { Role } from "@/lib/types"
 
 const ROLE_LABELS: Record<Role, string> = {
   admin: "Administrador",
-  manager: "Solo lectura",
+  manager: "Manager",
 }
 
 /** "admin@prueba.local" -> "AD" */
@@ -47,7 +47,6 @@ export function UserMenu({ username, role }: { username: string; role: Role }) {
             <span className="truncate text-sm font-medium text-foreground">{username}</span>
             <Badge variant={role === "admin" ? "default" : "secondary"} className="w-fit">
               {ROLE_LABELS[role]}
-              <span className="opacity-70">({role})</span>
             </Badge>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />

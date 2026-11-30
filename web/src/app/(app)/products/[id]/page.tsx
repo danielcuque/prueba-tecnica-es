@@ -3,7 +3,6 @@ import { notFound, redirect } from "next/navigation"
 import { ArrowLeft, Pencil } from "lucide-react"
 import { ApiErrorAlert } from "@/components/api-error-alert"
 import { DeleteProductButton } from "@/components/delete-product-button"
-import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
@@ -27,8 +26,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   const rows: Array<[string, React.ReactNode]> = [
     ["Código UPC", <span key="upc" className="font-mono">{p.upcCode}</span>],
     ["Descripción", p.upcDescription || <em key="d" className="text-muted-foreground">(sin descripción)</em>],
-    ["Categoría", <Badge key="c" variant="outline">{p.categoryCode}</Badge>],
-    ["Subcategoría", <Badge key="s" variant="secondary">{p.subCategoryCode}</Badge>],
+    ["Categoría", <NameWithCode key="c" name={p.categoryName} code={p.categoryCode} />],
+    ["Subcategoría", <NameWithCode key="s" name={p.subCategoryName} code={p.subCategoryCode} />],
     ["Creado", <AuditValue key="a" date={p.dateAdded} user={p.addedBy} />],
     ["Última modificación", <AuditValue key="m" date={p.updatedDate} user={p.modifiedBy} />],
     ["Id interno", p.id],
@@ -80,6 +79,14 @@ function AuditValue({ date, user }: { date: string; user: string }) {
     <span>
       <time dateTime={date}>{formatUtc(date)}</time>
       <span className="text-muted-foreground"> · {user}</span>
+    </span>
+  )
+}
+
+function NameWithCode({ name, code }: { name: string; code: string }) {
+  return (
+    <span>
+      {name} <span className="font-mono text-xs text-muted-foreground">{code}</span>
     </span>
   )
 }

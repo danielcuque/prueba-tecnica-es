@@ -30,7 +30,7 @@ export default async function ProductsPage({
           <p className="text-sm text-muted-foreground">
             {isAdmin
               ? "Consulta, registra, edita y elimina productos del catálogo."
-              : "Consulta los productos del catálogo (solo lectura)."}
+              : "Consulta los productos del catálogo."}
           </p>
         </div>
         {isAdmin && (
