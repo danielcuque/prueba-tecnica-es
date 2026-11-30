@@ -257,7 +257,8 @@ Otros supuestos:
 
 * **Subcategoría ↔ categoría:** el CSV sigue la convención `<CAT>-<SUB>` (ej. `LAC-LEC`). Se usa esa
   convención para validar la pertenencia; no depende del orden de las filas.
-* **Nombres de categoría:** el CSV solo trae códigos, así que `name = code`.
+* **Nombres de categoría:** el CSV solo trae códigos (`BEB`, `LAC-LEC`…). Los nombres legibles (Bebidas, Leches…)
+  se dedujeron de los productos de cada grupo y están en `api/src/import/catalog-names.ts`; la carga los aplica.
 * **El producto no guarda su categoría:** se deriva de la subcategoría, así que no puede quedar inconsistente.
 * **Descripción opcional:** las reglas solo exigen UPC, categoría y subcategoría.
 * **UPC-A con dígito verificador:** se valida en la carga, en la API y en el Front.

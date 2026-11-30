@@ -9,6 +9,13 @@ Mensajes que envié mientras el agente trabajaba, en orden, y su efecto.
 | 3 | `saldre asi que intenta avanzar de manera independiente lo maximo posible hasta que regrese` | Con la carga inicial terminada | El agente siguió de forma autónoma: auth, CRUD, pruebas, Front, Docker y documentación, con commits incrementales y push |
 | 4 | `si puedes, abre un mcp de chrome para probar` | Durante el Front | No había un MCP de Chrome conectado en la sesión; el agente instaló Playwright en un directorio temporal y verificó el Front en Chromium headless (ver [`../planes/03-verificacion.md`](../planes/03-verificacion.md)) |
 | 5 | `se pueden correr pipelines de gh en mi cuenta personal?` → `si, agrégala` | Con todo terminado | El agente confirmó que Actions estaba habilitado (gratis en repos públicos) y agregó un pipeline de CI con lint, build, pruebas y un smoke test con Docker. Vigiló la primera ejecución hasta verla en verde |
+| 6 | Rediseño del login según una captura de referencia + botón para mostrar la contraseña | Revisión visual | Login a dos columnas, color de marca, botón accesible para mostrar/ocultar la contraseña |
+| 7 | Etiquetas de formulario legibles, historial en un modal, tooltip y cursor en botones, menú de avatar, encabezados de tabla | Revisión visual de la app | Cambios de UX; el historial y el avatar los implementaron dos subagentes en paralelo (indicación: "haz tareas en paralelo"), cada uno limitado a sus archivos, y el agente principal integró y verificó |
+| 8 | "¿Agregaste el debounce?" | Revisión de la búsqueda | Se explicó que el filtro es local (sin peticiones por tecla), así que no requiere debounce; se agregó `useDeferredValue` |
+| 9 | Filtro de categorías con búsqueda y virtualización de la tabla | Revisión de la tabla | Combobox (Popover + Command) y `@tanstack/react-virtual` con encabezado fijo |
+| 10 | "¿Las categorías no tienen nombre?" | Revisión del formulario | El CSV solo trae códigos; se agregaron nombres deducidos de los productos y se documentó como supuesto |
+| 11 | "Mejora los códigos de error" | Revisión del formulario | Mensajes en lenguaje de negocio, dígito verificador esperado y enlace al producto que ya usa el UPC |
+| 12 | Panel de usuarios/roles y sidebar | Pregunta de alcance | El agente señaló que el enunciado los deja **fuera del alcance** antes de implementarlos |
 
 ## Extractos relevantes de la conversación
 
