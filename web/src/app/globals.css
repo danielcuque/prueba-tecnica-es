@@ -128,3 +128,13 @@
     @apply font-sans;
   }
 }
+
+/* Tailwind 4 deja los botones con cursor por defecto: se restaura la mano en elementos clicables. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="option"],
+  summary {
+    cursor: pointer;
+  }
+}

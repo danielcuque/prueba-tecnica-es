@@ -17,6 +17,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import type { Product } from "@/lib/types"
 
 export function DeleteProductButton({
@@ -48,16 +49,31 @@ export function DeleteProductButton({
 
   return (
     <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button
-          variant={size === "icon-sm" ? "ghost" : "destructive"}
-          size={size}
-          aria-label={`Eliminar ${product.upcCode}`}
-        >
-          <Trash2 />
-          {size !== "icon-sm" && "Eliminar"}
-        </Button>
-      </AlertDialogTrigger>
+      {size === "icon-sm" ? (
+        // Botón de solo ícono en la tabla: tooltip igual que "Ver" y "Editar".
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="hover:bg-destructive/10 hover:text-destructive"
+                aria-label={`Eliminar ${product.upcCode}`}
+              >
+                <Trash2 />
+              </Button>
+            </AlertDialogTrigger>
+          </TooltipTrigger>
+          <TooltipContent>Eliminar</TooltipContent>
+        </Tooltip>
+      ) : (
+        <AlertDialogTrigger asChild>
+          <Button variant="destructive" size={size} aria-label={`Eliminar ${product.upcCode}`}>
+            <Trash2 />
+            Eliminar
+          </Button>
+        </AlertDialogTrigger>
+      )}
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>¿Eliminar este producto?</AlertDialogTitle>
