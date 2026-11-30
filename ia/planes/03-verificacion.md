@@ -42,6 +42,7 @@ Script: [`../verificacion/e2e-playwright.mjs`](../verificacion/e2e-playwright.mj
 
 ```
 PASS  sin sesión redirige a /login
+PASS  botón mostrar/ocultar contraseña
 PASS  login inválido muestra mensaje genérico
 PASS  admin ve el listado  — 108 de 108 productos
 PASS  admin ve botón Nuevo producto
@@ -81,7 +82,7 @@ docker compose up -d --build        # db, api (healthy vía /health), web
 docker compose exec api npm run load:prod
 ```
 
-API `healthy`, `GET /health` → `{"status":"ok","api":"up","database":"up",...}`, y las 27 verificaciones
+API `healthy`, `GET /health` → `{"status":"ok","api":"up","database":"up",...}`, y las 28 verificaciones
 de Playwright pasan contra los contenedores.
 
 ## 6. Integración continua (GitHub Actions)

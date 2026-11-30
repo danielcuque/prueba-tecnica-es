@@ -21,7 +21,7 @@ No se usaron Copilot, ChatGPT ni Cursor.
    cambiar el ORM a Drizzle, usar un template de shadcn para el Front y probar en navegador.
 4. **Commits incrementales** por funcionalidad (Conventional Commits), cada uno compilado y probado antes.
 5. **Verificación con evidencia**, no por inspección: `curl` contra la API real, 59 pruebas unitarias,
-   27 verificaciones end-to-end con Playwright y una instalación desde cero con Docker
+   28 verificaciones end-to-end con Playwright y una instalación desde cero con Docker
    ([`planes/03-verificacion.md`](planes/03-verificacion.md)).
 
 ## Qué acepté, qué modifiqué y qué descarté

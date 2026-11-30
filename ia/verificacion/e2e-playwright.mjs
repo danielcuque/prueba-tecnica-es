@@ -18,13 +18,20 @@ async function login(user, pass) {
   await page.goto(`${BASE}/login`);
   await page.fill("#username", user);
   await page.fill("#password", pass);
-  await page.getByRole("button", { name: "Ingresar" }).click();
+  await page.getByRole("button", { name: "Iniciar sesión" }).click();
 }
 
 // 1. Sin sesión -> login
 await page.goto(`${BASE}/products`);
 check("sin sesión redirige a /login", page.url().endsWith("/login"));
 await page.screenshot({ path: SHOTS + "01-login.png" });
+
+// 1b. Mostrar / ocultar contraseña
+await page.fill("#password", "secreta");
+await page.getByRole("button", { name: "Mostrar contraseña" }).click();
+const shown = await page.getAttribute("#password", "type");
+await page.getByRole("button", { name: "Ocultar contraseña" }).click();
+check("botón mostrar/ocultar contraseña", shown === "text" && (await page.getAttribute("#password", "type")) === "password");
 
 // 2. Credenciales inválidas
 await login("admin@prueba.local", "mala");

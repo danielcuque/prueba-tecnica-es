@@ -296,6 +296,8 @@ Otros supuestos:
 
 ## Capturas
 
+![Login](docs/capturas/login.png)
+
 | Admin | Manager (solo lectura) |
 |---|---|
 | ![Listado admin](docs/capturas/productos-admin.png) | ![Listado manager](docs/capturas/productos-manager.png) |
