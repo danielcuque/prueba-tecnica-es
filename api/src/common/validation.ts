@@ -12,7 +12,13 @@ export function flattenValidationErrors(
   const result: Record<string, string[]> = {};
   for (const error of errors) {
     const field = parent ? `${parent}.${error.property}` : error.property;
-    if (error.constraints) result[field] = Object.values(error.constraints);
+    if (error.constraints) {
+      result[field] = Object.entries(error.constraints).map(([rule, msg]) =>
+        rule === 'whitelistValidation'
+          ? `El campo ${field} no está permitido`
+          : msg,
+      );
+    }
     if (error.children?.length) {
       Object.assign(result, flattenValidationErrors(error.children, field));
     }
@@ -27,6 +33,7 @@ export function createValidationPipe() {
     // Campos no permitidos (ej. addedBy, dateAdded, token) se rechazan con 400 explícito
     // en lugar de ignorarse en silencio.
     forbidNonWhitelisted: true,
+    stopAtFirstError: true,
     exceptionFactory: (errors) => {
       const fieldErrors = flattenValidationErrors(errors);
       return new BadRequestException({

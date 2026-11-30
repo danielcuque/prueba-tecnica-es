@@ -36,15 +36,37 @@ async function main() {
     console.log(`\nResumen de la carga — ${s.file}`);
     console.log(`Registros en el archivo: ${s.records}\n`);
     console.table({
-      Categorías: { 'en archivo': s.categories.inFile, nuevas: s.categories.inserted, 'total en BD': s.categories.totalInDb },
-      SubCategorías: { 'en archivo': s.subCategories.inFile, nuevas: s.subCategories.inserted, 'total en BD': s.subCategories.totalInDb },
-      Productos: { 'en archivo': s.products.valid, nuevas: s.products.inserted, 'total en BD': s.products.totalInDb },
-      Usuarios: { 'en archivo': '-', nuevas: s.users.inserted, 'total en BD': s.users.total },
+      Categorías: {
+        'en archivo': s.categories.inFile,
+        nuevas: s.categories.inserted,
+        'total en BD': s.categories.totalInDb,
+      },
+      SubCategorías: {
+        'en archivo': s.subCategories.inFile,
+        nuevas: s.subCategories.inserted,
+        'total en BD': s.subCategories.totalInDb,
+      },
+      Productos: {
+        'en archivo': s.products.valid,
+        nuevas: s.products.inserted,
+        'total en BD': s.products.totalInDb,
+      },
+      Usuarios: {
+        'en archivo': '-',
+        nuevas: s.users.inserted,
+        'total en BD': s.users.total,
+      },
     });
-    console.log(`Productos válidos que ya existían (no se duplican): ${s.products.alreadyExisted}`);
-    console.log(`Filas reparadas: ${s.repaired} · Duplicadas exactas: ${s.duplicates} · Rechazadas: ${s.rejected.length}`);
+    console.log(
+      `Productos válidos que ya existían (no se duplican): ${s.products.alreadyExisted}`,
+    );
+    console.log(
+      `Filas reparadas: ${s.repaired} · Duplicadas exactas: ${s.duplicates} · Rechazadas: ${s.rejected.length}`,
+    );
     if (s.rejected.length) {
-      console.log('\nFilas rechazadas (detalle completo en la tabla import_rows):');
+      console.log(
+        '\nFilas rechazadas (detalle completo en la tabla import_rows):',
+      );
       console.table(
         s.rejected.map((r) => ({
           línea: r.lineNumber,

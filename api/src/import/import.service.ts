@@ -25,7 +25,12 @@ export interface ImportSummary {
   };
   repaired: number;
   duplicates: number;
-  rejected: Array<Pick<PlannedRow, 'lineNumber' | 'sourceId' | 'upcCode' | 'reasonCode' | 'reason'>>;
+  rejected: Array<
+    Pick<
+      PlannedRow,
+      'lineNumber' | 'sourceId' | 'upcCode' | 'reasonCode' | 'reason'
+    >
+  >;
   users: { inserted: number; total: number };
 }
 
@@ -74,9 +79,7 @@ export class ImportService {
       const insertedProducts = plan.products.length
         ? await tx
             .insert(products)
-            .values(
-              plan.products.map(({ categoryCode: _category, ...p }) => p),
-            )
+            .values(plan.products.map(({ categoryCode: _category, ...p }) => p))
             .onConflictDoNothing({ target: products.upcCode })
             .returning({ upcCode: products.upcCode })
         : [];

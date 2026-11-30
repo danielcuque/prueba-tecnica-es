@@ -115,7 +115,10 @@ export function validateCsvRecord(fields: string[]): RowValidation {
   ];
   const missing = required.filter(([, v]) => v === '').map(([k]) => k);
   if (missing.length) {
-    return reject('MISSING_FIELD', `Campos obligatorios vacíos: ${missing.join(', ')}`);
+    return reject(
+      'MISSING_FIELD',
+      `Campos obligatorios vacíos: ${missing.join(', ')}`,
+    );
   }
 
   if (!isValidUpcFormat(rawUpc)) {
