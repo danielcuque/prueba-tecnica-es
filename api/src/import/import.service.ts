@@ -1,7 +1,8 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { count } from 'drizzle-orm';
 import { readFile } from 'node:fs/promises';
-import { Database, DRIZZLE } from '../database/database.module';
+import type { Database } from '../database/database.module';
+import { DRIZZLE } from '../database/database.module';
 import {
   categories,
   importRows,

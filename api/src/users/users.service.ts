@@ -1,7 +1,8 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { compare, hash } from 'bcryptjs';
 import { eq } from 'drizzle-orm';
-import { Database, DRIZZLE } from '../database/database.module';
+import type { Database } from '../database/database.module';
+import { DRIZZLE } from '../database/database.module';
 import { Role, UserRow, users } from '../database/schema';
 
 const BCRYPT_ROUNDS = 10;
