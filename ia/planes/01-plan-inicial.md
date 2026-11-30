@@ -65,7 +65,7 @@ pueden cumplirse a la vez. Decisión:
 ├── docker-compose.yml   # db (entregado) + api + web
 ├── .env                 # versionado a propósito (requisito)
 ├── data/productos.csv
-├── api/                 # NestJS 11 + TypeORM + PostgreSQL 16
+├── api/                 # NestJS 11 + Drizzle ORM + PostgreSQL 16
 │   └── src/
 │       ├── auth/        # login, JwtAuthGuard global, RolesGuard, @Public, @Roles
 │       ├── users/       # entidad User (bcrypt)
@@ -101,8 +101,8 @@ pueden cumplirse a la vez. Decisión:
 
 ## 4. Orden de trabajo (commits)
 1. chore: estructura del repo, docker-compose, .env, plan en `ia/`
-2. chore(api): scaffold NestJS + config + TypeORM
-3. feat(db): entidades y migración inicial
+2. chore(api): scaffold NestJS + config + Drizzle ORM
+3. feat(db): esquema Drizzle y migración inicial (drizzle-kit)
 4. feat(import): parser/validador CSV + comando `npm run load` con resumen
 5. feat(auth): login POST + JWT HS256 + guards + roles
 6. feat(catalog): endpoints de categorías/subcategorías
@@ -115,3 +115,10 @@ pueden cumplirse a la vez. Decisión:
 13. feat(web): formulario crear/editar con selects dependientes + eliminar con confirmación
 14. chore(docker): Dockerfiles y healthchecks
 15. docs: README + ia/
+
+## 5. Cambio de plan: ORM
+Durante el scaffolding decidí usar **Drizzle ORM** en lugar de TypeORM (que había propuesto la IA):
+* Esquema en TypeScript, tipos inferidos sin decoradores ni `reflect-metadata` en las entidades.
+* `drizzle-kit generate` produce migraciones SQL legibles y versionadas → reproducibilidad (DoD de HU-01).
+* SQL explícito (`onConflictDoNothing`) para la carga idempotente.
+* Se integra en Nest como un provider (`DRIZZLE`) inyectable.
