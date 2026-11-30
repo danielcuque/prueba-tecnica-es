@@ -142,6 +142,25 @@ curl -s -X POST http://localhost:3000/products \
 curl -s -X DELETE http://localhost:3000/products/1 -H "Authorization: Bearer $TOKEN"
 ```
 
+### Colección de Postman
+
+[`docs/postman/catalogo-upc-auth.postman_collection.json`](docs/postman/catalogo-upc-auth.postman_collection.json)
+prueba la sección 7 (Autenticación) del enunciado: 25 requests con 41 aserciones automáticas.
+
+| Carpeta | Qué valida |
+|---|---|
+| 1. Login | Token HS256 con rol y expiración, 401 genérico (usuario inexistente o contraseña incorrecta), 400 sin campos, 405 para el login por GET con credenciales en la URL |
+| 2. Validación del token | 401 sin token, mal formado, alterado, `alg: none` y **firmado con un secreto enviado en `X-Jwt-Secret`** (el ataque que habilitaba el requisito original) |
+| 3. Roles y permisos | Manager consulta (200) y no puede crear/editar/eliminar (403); token en el body → 401; admin crea (201), edita (200) y elimina (204) |
+
+Importar en Postman y ejecutar con el Runner, o desde la terminal (con la API levantada y la carga hecha):
+
+```bash
+npx newman run docs/postman/catalogo-upc-auth.postman_collection.json
+```
+
+La CI la ejecuta en cada push.
+
 Si una contraseña se olvida, soporte asigna una nueva (las contraseñas no se pueden leer, ver decisiones):
 
 ```bash

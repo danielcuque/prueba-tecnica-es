@@ -103,6 +103,9 @@ jobs:
             -d '{"upcCode":"036000291452","categoryCode":"BEB","subCategoryCode":"BEB-AGU"}')" = 201
           echo "401 / 403 / 409 / 201 OK"
 
+      - name: Colección Postman de autenticación y roles (newman)
+        run: npx --yes newman@6 run docs/postman/catalogo-upc-auth.postman_collection.json --bail
+
       - name: Smoke test del Front
         run: curl -fsS -o /dev/null -w 'GET /login -> %{http_code}\n' http://localhost:3001/login
 
