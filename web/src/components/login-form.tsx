@@ -1,5 +1,11 @@
+"use client"
+
+import { useActionState } from "react"
+import { AlertCircle, Loader2 } from "lucide-react"
 import { cn } from "cn"
 
+import { loginAction, type LoginState } from "@/app/actions/auth"
+import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -10,7 +16,7 @@ import {
 } from "@/components/ui/card"
 import {
   Field,
-  FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field"
@@ -18,49 +24,66 @@ import { Input } from "@/components/ui/input"
 
 export function LoginForm({
   className,
+  sessionExpired,
   ...props
-}: React.ComponentProps<"div">) {
+}: React.ComponentProps<"div"> & { sessionExpired?: boolean }) {
+  const [state, formAction, pending] = useActionState<LoginState, FormData>(
+    loginAction,
+    {}
+  )
+
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card>
         <CardHeader>
-          <CardTitle>Login to your account</CardTitle>
+          <CardTitle>Iniciar sesión</CardTitle>
           <CardDescription>
-            Enter your email below to login to your account
+            Ingresa tu usuario y contraseña para administrar el catálogo
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form>
+          <form action={formAction} noValidate>
             <FieldGroup>
-              <Field>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
+              {(state.message || (sessionExpired && !state.fieldErrors)) && (
+                <Alert variant="destructive">
+                  <AlertCircle />
+                  <AlertDescription>
+                    {state.message ??
+                      "Tu sesión expiró. Vuelve a iniciar sesión."}
+                  </AlertDescription>
+                </Alert>
+              )}
+              <Field data-invalid={!!state.fieldErrors?.username}>
+                <FieldLabel htmlFor="username">Usuario</FieldLabel>
                 <Input
-                  id="email"
+                  id="username"
+                  name="username"
                   type="email"
-                  placeholder="m@example.com"
+                  autoComplete="username"
+                  placeholder="usuario@prueba.local"
+                  defaultValue={state.username}
+                  aria-invalid={!!state.fieldErrors?.username}
                   required
                 />
+                <FieldError>{state.fieldErrors?.username}</FieldError>
+              </Field>
+              <Field data-invalid={!!state.fieldErrors?.password}>
+                <FieldLabel htmlFor="password">Contraseña</FieldLabel>
+                <Input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  aria-invalid={!!state.fieldErrors?.password}
+                  required
+                />
+                <FieldError>{state.fieldErrors?.password}</FieldError>
               </Field>
               <Field>
-                <div className="flex items-center">
-                  <FieldLabel htmlFor="password">Password</FieldLabel>
-                  <a
-                    href="#"
-                    className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
-                  >
-                    Forgot your password?
-                  </a>
-                </div>
-                <Input id="password" type="password" required />
-              </Field>
-              <Field>
-                <Button type="submit">Login</Button>
-                <Button variant="outline" type="button">
-                  Login with Google
+                <Button type="submit" disabled={pending}>
+                  {pending && <Loader2 className="animate-spin" />}
+                  Ingresar
                 </Button>
-                <FieldDescription className="text-center">
-                  Don&apos;t have an account? <a href="#">Sign up</a>
-                </FieldDescription>
               </Field>
             </FieldGroup>
           </form>
