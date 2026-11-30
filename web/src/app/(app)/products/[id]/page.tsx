@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { apiFetch } from "@/lib/api"
+import { formatUtc } from "@/lib/format"
 import { requireUser } from "@/lib/session"
 import type { Product } from "@/lib/types"
 
@@ -24,16 +25,14 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   const p = result.data
   const rows: Array<[string, React.ReactNode]> = [
-    ["Id", p.id],
-    ["UpcCode", <span key="upc" className="font-mono">{p.upcCode}</span>],
-    ["UpcDescription", p.upcDescription || <em key="d" className="text-muted-foreground">(sin descripción)</em>],
+    ["Código UPC", <span key="upc" className="font-mono">{p.upcCode}</span>],
+    ["Descripción", p.upcDescription || <em key="d" className="text-muted-foreground">(sin descripción)</em>],
     ["Categoría", <Badge key="c" variant="outline">{p.categoryCode}</Badge>],
-    ["SubCategoría", <Badge key="s" variant="secondary">{p.subCategoryCode}</Badge>],
-    ["DateAdded", <span key="da" className="font-mono text-sm">{p.dateAdded}</span>],
-    ["AddedBy", p.addedBy],
-    ["UpdatedDate", <span key="ud" className="font-mono text-sm">{p.updatedDate}</span>],
-    ["ModifiedBy", p.modifiedBy],
-    ["Id en archivo de origen", p.sourceId ?? "—"],
+    ["Subcategoría", <Badge key="s" variant="secondary">{p.subCategoryCode}</Badge>],
+    ["Creado", <AuditValue key="a" date={p.dateAdded} user={p.addedBy} />],
+    ["Última modificación", <AuditValue key="m" date={p.updatedDate} user={p.modifiedBy} />],
+    ["Id interno", p.id],
+    ["Id en el archivo de origen", p.sourceId ?? "—"],
   ]
 
   return (
@@ -73,5 +72,14 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         </CardContent>
       </Card>
     </div>
+  )
+}
+
+function AuditValue({ date, user }: { date: string; user: string }) {
+  return (
+    <span>
+      <time dateTime={date}>{formatUtc(date)}</time>
+      <span className="text-muted-foreground"> · {user}</span>
+    </span>
   )
 }

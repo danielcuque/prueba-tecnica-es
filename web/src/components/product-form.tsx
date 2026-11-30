@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Info, Loader2 } from "lucide-react"
+import { CirclePlus, History, Loader2, PencilLine } from "lucide-react"
 import { toast } from "sonner"
 import {
   createProductAction,
@@ -11,9 +11,16 @@ import {
   updateProductAction,
 } from "@/app/actions/products"
 import { ApiErrorAlert } from "@/components/api-error-alert"
-import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import {
   Field,
   FieldDescription,
@@ -21,6 +28,14 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import {
   Select,
@@ -108,14 +123,24 @@ export function ProductForm({ categories, initialSubCategories = [], product }: 
     <form onSubmit={onSubmit} noValidate>
       <Card>
         <CardHeader>
-          <CardTitle>{product ? "Editar producto" : "Nuevo producto"}</CardTitle>
+          <CardTitle className="text-lg">{product ? "Editar producto" : "Nuevo producto"}</CardTitle>
+          <CardDescription>
+            Los campos marcados con <span className="text-destructive">*</span> son obligatorios.
+          </CardDescription>
+          {product && (
+            <CardAction>
+              <AuditTrailDialog product={product} />
+            </CardAction>
+          )}
         </CardHeader>
         <CardContent>
           <FieldGroup>
             {formError && <ApiErrorAlert error={formError} />}
 
             <Field data-invalid={!!errors.upcCode}>
-              <FieldLabel htmlFor="upcCode">UpcCode *</FieldLabel>
+              <FieldLabel htmlFor="upcCode">
+                Código UPC <Required />
+              </FieldLabel>
               <Input
                 id="upcCode"
                 inputMode="numeric"
@@ -126,26 +151,29 @@ export function ProductForm({ categories, initialSubCategories = [], product }: 
                 onChange={(e) => set("upcCode", e.target.value.replace(/\D/g, ""))}
                 aria-invalid={!!errors.upcCode}
               />
-              <FieldDescription>12 dígitos (UPC-A). Puede empezar con 0.</FieldDescription>
+              <FieldDescription>12 dígitos del código de barras (UPC-A). Puede empezar con 0.</FieldDescription>
               <FieldError>{errors.upcCode?.[0]}</FieldError>
             </Field>
 
             <Field data-invalid={!!errors.upcDescription}>
-              <FieldLabel htmlFor="upcDescription">UpcDescription</FieldLabel>
+              <FieldLabel htmlFor="upcDescription">Descripción</FieldLabel>
               <Input
                 id="upcDescription"
                 maxLength={255}
-                placeholder="Leche Entera 1L"
+                placeholder="Ej. Leche Entera 1L"
                 value={values.upcDescription}
                 onChange={(e) => set("upcDescription", e.target.value)}
                 aria-invalid={!!errors.upcDescription}
               />
+              <FieldDescription>Nombre del producto tal como aparece en el catálogo.</FieldDescription>
               <FieldError>{errors.upcDescription?.[0]}</FieldError>
             </Field>
 
             <div className="grid gap-5 sm:grid-cols-2">
               <Field data-invalid={!!errors.categoryCode}>
-                <FieldLabel htmlFor="categoryCode">Categoría *</FieldLabel>
+                <FieldLabel htmlFor="categoryCode">
+                  Categoría <Required />
+                </FieldLabel>
                 <Select value={values.categoryCode} onValueChange={onCategoryChange}>
                   <SelectTrigger id="categoryCode" className="w-full" aria-invalid={!!errors.categoryCode}>
                     <SelectValue placeholder="Selecciona una categoría" />
@@ -162,7 +190,9 @@ export function ProductForm({ categories, initialSubCategories = [], product }: 
               </Field>
 
               <Field data-invalid={!!errors.subCategoryCode}>
-                <FieldLabel htmlFor="subCategoryCode">SubCategoría *</FieldLabel>
+                <FieldLabel htmlFor="subCategoryCode">
+                  Subcategoría <Required />
+                </FieldLabel>
                 <Select
                   key={values.categoryCode}
                   value={values.subCategoryCode}
@@ -192,27 +222,20 @@ export function ProductForm({ categories, initialSubCategories = [], product }: 
                     ))}
                   </SelectContent>
                 </Select>
+                <FieldDescription>Solo se muestran las de la categoría elegida.</FieldDescription>
                 <FieldError>{errors.subCategoryCode?.[0]}</FieldError>
               </Field>
             </div>
 
-            <Alert>
-              <Info />
-              <AlertDescription>
-                {product ? (
-                  <span>
-                    Alta: {formatUtc(product.dateAdded)} por {product.addedBy} · Última modificación:{" "}
-                    {formatUtc(product.updatedDate)} por {product.modifiedBy}. Al guardar, la fecha de
-                    modificación y el usuario se registran automáticamente.
-                  </span>
-                ) : (
-                  <span>La fecha de alta y el usuario se registran automáticamente al guardar.</span>
-                )}
-              </AlertDescription>
-            </Alert>
           </FieldGroup>
         </CardContent>
-        <CardFooter className="justify-end gap-2">
+        <CardFooter className="flex-col-reverse items-stretch gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-xs text-muted-foreground">
+            {product
+              ? "Al guardar se registrarán la fecha actual y tu usuario como última modificación."
+              : "La fecha de alta y tu usuario se registran automáticamente al guardar."}
+          </p>
+          <div className="flex justify-end gap-2">
           <Button variant="outline" asChild>
             <Link href={product ? `/products/${product.id}` : "/products"}>Cancelar</Link>
           </Button>
@@ -220,8 +243,66 @@ export function ProductForm({ categories, initialSubCategories = [], product }: 
             {saving && <Loader2 className="animate-spin" />}
             Guardar
           </Button>
+          </div>
         </CardFooter>
       </Card>
     </form>
+  )
+}
+
+function Required() {
+  return (
+    <span className="text-destructive" aria-hidden>
+      *
+    </span>
+  )
+}
+
+/** Auditoría del producto (solo lectura) en un modal: la fija la API, no el formulario. */
+function AuditTrailDialog({ product }: { product: Product }) {
+  const events = [
+    { label: "Creado", date: product.dateAdded, user: product.addedBy, icon: CirclePlus },
+    {
+      label: "Última modificación",
+      date: product.updatedDate,
+      user: product.modifiedBy,
+      icon: PencilLine,
+    },
+  ]
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button type="button" variant="outline" size="sm">
+          <History />
+          Historial
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Historial del producto</DialogTitle>
+          <DialogDescription>
+            <span className="font-mono">{product.upcCode}</span>
+            {product.upcDescription && <> · {product.upcDescription}</>}
+          </DialogDescription>
+        </DialogHeader>
+        <ol className="relative mt-2 ml-3 border-l pl-6">
+          {events.map(({ label, date, user, icon: Icon }) => (
+            <li key={label} className="relative pb-6 last:pb-0">
+              <span className="absolute top-0 -left-[37px] flex size-6 items-center justify-center rounded-full border bg-background text-muted-foreground">
+                <Icon className="size-3.5" />
+              </span>
+              <p className="text-sm font-medium">{label}</p>
+              <p className="mt-0.5 text-sm">
+                <time dateTime={date}>{formatUtc(date)}</time>
+              </p>
+              <p className="text-sm text-muted-foreground">por {user}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="text-xs text-muted-foreground">
+          Fechas en UTC. La API registra estos datos automáticamente; no se pueden editar.
+        </p>
+      </DialogContent>
+    </Dialog>
   )
 }
