@@ -22,6 +22,50 @@ services:
       timeout: 3s
       retries: 10
 
+  # API NestJS. Aplica migraciones al arrancar.
+  # Carga inicial: docker compose exec api npm run load:prod
+  api:
+    build: ./api
+    container_name: prueba-upc-api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-prueba}:${POSTGRES_PASSWORD:-prueba123}@db:5432/${POSTGRES_DB:-productos_upc}
+      API_PORT: 3000
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
+      CSV_PATH: /data/productos.csv
+      CORS_ORIGINS: http://localhost:${WEB_PORT:-3001}
+      TZ: UTC
+    ports:
+      - "${API_PORT:-3000}:3000"
+    volumes:
+      - ./data:/data:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    # HU-E2: healthcheck basado en GET /health (API + conexión a PostgreSQL)
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
+  # Front Next.js. Habla con la API por la red interna de Docker (servidor a servidor).
+  web:
+    build: ./web
+    container_name: prueba-upc-web
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:3000
+      # La demo corre en http://localhost; en producción con HTTPS se deja en true.
+      COOKIE_SECURE: "false"
+    ports:
+      - "${WEB_PORT:-3001}:3001"
+    depends_on:
+      api:
+        condition: service_healthy
+
   # Opcional: cliente web para inspeccionar la base de datos.
   # Se levanta con: docker compose --profile tools up -d
   adminer:

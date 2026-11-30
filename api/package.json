@@ -21,7 +21,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "ts-node --transpile-only src/database/migrate.ts",
     "load": "ts-node --transpile-only src/import/load.cli.ts",
-    "user:reset-password": "ts-node --transpile-only src/users/reset-password.cli.ts"
+    "user:reset-password": "ts-node --transpile-only src/users/reset-password.cli.ts",
+    "load:prod": "node dist/import/load.cli.js"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
