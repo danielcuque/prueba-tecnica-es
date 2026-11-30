@@ -149,7 +149,8 @@ check("detalle de id inexistente muestra 'no existe'", true);
 
 // Logout
 await page.goto(`${BASE}/products`);
-await page.getByRole("button", { name: "Cerrar sesión" }).click();
+await page.getByRole("button", { name: "Menú de usuario" }).click();
+await page.getByRole("menuitem", { name: "Cerrar sesión" }).click();
 await page.waitForURL("**/login");
 check("logout vuelve al login y descarta la cookie", !(await ctx.cookies()).some((c) => c.name === "session"));
 

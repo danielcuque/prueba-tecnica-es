@@ -1,8 +1,6 @@
 import Link from "next/link"
-import { LogOut, ScanBarcode } from "lucide-react"
-import { logoutAction } from "@/app/actions/auth"
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
+import { ScanBarcode } from "lucide-react"
+import { UserMenu } from "@/components/user-menu"
 import { requireUser } from "@/lib/session"
 
 export default async function AppLayout({
@@ -22,19 +20,8 @@ export default async function AppLayout({
             </div>
             Catálogo UPC
           </Link>
-          <div className="ml-auto flex items-center gap-3">
-            <span className="hidden text-sm text-muted-foreground sm:inline">
-              {user.username}
-            </span>
-            <Badge variant={user.role === "admin" ? "default" : "secondary"}>
-              {user.role}
-            </Badge>
-            <form action={logoutAction}>
-              <Button variant="ghost" size="sm" type="submit">
-                <LogOut />
-                Cerrar sesión
-              </Button>
-            </form>
+          <div className="ml-auto flex items-center">
+            <UserMenu username={user.username} role={user.role} />
           </div>
         </div>
       </header>
