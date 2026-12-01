@@ -37,6 +37,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
+import { UpcBarcode } from "@/components/upc-barcode"
 import {
   Select,
   SelectContent,
@@ -45,7 +46,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { formatUtc, formatUtcReadable } from "@/lib/format"
-import { productSchema, type ProductInput } from "@/lib/product-schema"
+import { hasValidUpcCheckDigit, productSchema, type ProductInput } from "@/lib/product-schema"
 import type { Category, FieldErrors, Product, SubCategory } from "@/lib/types"
 
 interface Props {
@@ -169,6 +170,12 @@ export function ProductForm({ categories, initialSubCategories = [], product }: 
                   </>
                 )}
               </FieldError>
+              {hasValidUpcCheckDigit(values.upcCode) && (
+                <div className="mt-1 flex w-fit! flex-col items-center gap-1 rounded-lg border bg-background px-4 pt-3 pb-2">
+                  <UpcBarcode value={values.upcCode} className="w-[200px] text-foreground" height={48} />
+                  <span className="text-xs text-muted-foreground">Vista previa del código de barras</span>
+                </div>
+              )}
             </Field>
 
             <Field data-invalid={!!errors.upcDescription}>

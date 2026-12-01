@@ -6,6 +6,7 @@ import { DeleteProductButton } from "@/components/delete-product-button"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
+import { UpcBarcode } from "@/components/upc-barcode"
 import { apiFetch } from "@/lib/api"
 import { formatUtc, formatUtcReadable } from "@/lib/format"
 import { requireUser } from "@/lib/session"
@@ -59,8 +60,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
           )}
         </CardHeader>
         <Separator />
-        <CardContent>
-          <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-[max-content_1fr]">
+        <CardContent className="flex flex-col-reverse gap-6 md:flex-row md:items-start md:justify-between">
+          <dl className="grid flex-1 gap-x-6 gap-y-4 sm:grid-cols-[max-content_1fr]">
             {rows.map(([label, value]) => (
               <div key={label} className="contents">
                 <dt className="text-sm text-muted-foreground">{label}</dt>
@@ -68,6 +69,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
               </div>
             ))}
           </dl>
+          <figure className="flex w-full shrink-0 flex-col items-center gap-2 self-center rounded-lg border bg-background px-5 pt-4 pb-3 md:w-[260px] md:self-start">
+            <UpcBarcode value={p.upcCode} className="w-full max-w-[220px] text-foreground" height={64} />
+            <figcaption className="text-xs text-muted-foreground">UPC-A</figcaption>
+          </figure>
         </CardContent>
       </Card>
     </div>
