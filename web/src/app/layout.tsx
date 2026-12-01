@@ -35,7 +35,21 @@ export default function RootLayout({
           <NavigationProgress />
         </Suspense>
         <TooltipProvider>{children}</TooltipProvider>
-        <Toaster richColors position="top-right" />
+        {/* La app solo tiene tema claro: se fija para que los avisos no sigan el modo oscuro del sistema. */}
+        <Toaster
+          theme="light"
+          position="top-right"
+          toastOptions={{
+            classNames: {
+              toast: "cn-toast !bg-background !text-foreground !border-border shadow-lg",
+              description: "!text-muted-foreground",
+              success: "[&_[data-icon]]:text-emerald-600",
+              error: "[&_[data-icon]]:text-destructive",
+              warning: "[&_[data-icon]]:text-amber-500",
+              info: "[&_[data-icon]]:text-primary",
+            },
+          }}
+        />
       </body>
     </html>
   );

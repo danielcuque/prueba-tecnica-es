@@ -116,7 +116,7 @@ await page.screenshot({ path: SHOTS + "06-created.png" });
 await page.getByRole("link", { name: "Ver 036000291452" }).click();
 await page.waitForURL(/\/products\/\d+$/);
 const detail = await page.locator("dl").innerText();
-check("detalle muestra auditoría del usuario", detail.includes("admin@prueba.local") && /\d{4}-\d\d-\d\d \d\d:\d\d UTC/.test(detail));
+check("detalle muestra auditoría del usuario", detail.includes("admin@prueba.local") && /\d{1,2} [a-z]{3} \d{4}, \d\d:\d\d UTC/.test(detail));
 await page.screenshot({ path: SHOTS + "07-detail.png" });
 const productUrl = page.url();
 

@@ -43,8 +43,8 @@ const COLUMNS: Array<{ key: SortKey; label: string; className?: string }> = [
   { key: "upcCode", label: "Código UPC" },
   { key: "categoryName", label: "Categoría" },
   { key: "subCategoryName", label: "Subcategoría" },
-  { key: "dateAdded", label: "Creado", className: "hidden lg:table-cell" },
-  { key: "updatedDate", label: "Última modificación", className: "hidden md:table-cell" },
+  { key: "dateAdded", label: "Creado (UTC)", className: "hidden lg:table-cell" },
+  { key: "updatedDate", label: "Última modificación (UTC)", className: "hidden md:table-cell" },
 ]
 
 /** Alto estimado de una fila; el virtualizador mide la real al renderizar. */
@@ -210,10 +210,10 @@ export function ProductsTable({
                         </Badge>
                       </TableCell>
                       <TableCell className="hidden text-xs text-muted-foreground lg:table-cell">
-                        {formatUtc(p.dateAdded)}
+                        {formatUtc(p.dateAdded, { withZone: false })}
                       </TableCell>
                       <TableCell className="hidden text-xs text-muted-foreground md:table-cell">
-                        {formatUtc(p.updatedDate)}
+                        {formatUtc(p.updatedDate, { withZone: false })}
                       </TableCell>
                       <TableCell>
                         <RowActions product={p} isAdmin={isAdmin} />

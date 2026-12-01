@@ -41,7 +41,7 @@ export async function apiFetch<T>(
     return {
       ok: false,
       status: 503,
-      error: { statusCode: 503, message: "No se pudo conectar con la API. Verifica que esté en ejecución." },
+      error: { statusCode: 503, message: "No se pudo conectar con el servidor. Intenta de nuevo en unos momentos." },
     };
   }
 
@@ -55,7 +55,7 @@ export async function apiFetch<T>(
     status: response.status,
     error: (payload as ApiErrorBody | null) ?? {
       statusCode: response.status,
-      message: `Error ${response.status} de la API`,
+      message: `Error ${response.status} del servidor`,
     },
   };
 }

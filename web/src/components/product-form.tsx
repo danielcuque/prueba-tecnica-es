@@ -316,7 +316,7 @@ function AuditTrailDialog({ product }: { product: Product }) {
           ))}
         </ol>
         <p className="text-xs text-muted-foreground">
-          Fechas en UTC. La API registra estos datos automáticamente; no se pueden editar.
+          Hora UTC. El sistema registra estos datos automáticamente; no se pueden editar.
         </p>
       </DialogContent>
     </Dialog>
