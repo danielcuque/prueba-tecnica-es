@@ -33,6 +33,11 @@ Otros detalles de la interfaz:
 * Validación inmediata en el formulario: indica cuál debería ser el dígito verificador del UPC y, si el UPC ya
   existe, enlaza al producto que lo usa.
 * Categorías y subcategorías por nombre (Bebidas, Leches…) además de su código.
+* **Código de barras UPC-A** generado a partir del código (detalle del producto y vista previa en vivo al
+  escribirlo en el formulario), con la codificación estándar de 95 módulos.
+* Color por categoría y un resumen del catálogo sobre el listado (productos, categorías, última modificación y
+  filas rechazadas en la carga).
+* Fechas en pantalla en ISO 8601 UTC, como pide la HU-02; la versión legible aparece como tooltip.
 
 No se implementaron el CRUD de categorías ni la administración de usuarios y roles desde el Front porque el
 enunciado los declara **fuera del alcance** (sección 6).

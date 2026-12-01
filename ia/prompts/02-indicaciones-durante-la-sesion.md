@@ -21,6 +21,8 @@ Mensajes que envié mientras el agente trabajaba, en orden, y su efecto.
 | 15 | `vi que me dijiste no hiciste lo que pedia el PO, por que?` | Preparación de la defensa | Explicación requisito por requisito: necesidad de negocio, riesgo y alternativa implementada |
 | 16 | `si, haz que el GET también funcione` → `mejor revierte lo que puede causar problemas de seguridad` | Decisión sobre el login por GET | Se implementó con headers de desuso y luego se revirtió antes del commit; se mantiene el 405 |
 | 17 | `actualiza el readme y la carpeta ia con estos cambios` | Cierre | Este documento, el README (Funcionalidades, endpoints, supuestos) y el plan 04 |
+| 18 | Fechas legibles en pantalla → luego, al releer el *Definition of Done* de la HU-02, mostrarlas en ISO 8601 | Revisión del PDF | Se corrigió la interpretación inicial del agente (que había dicho que el formato ISO aplicaba solo a la API); la versión legible quedó como tooltip |
+| 19 | `se ve bastante similar al mio, ve que puedes cambiar para que se sienta unico el mio` (tras revisar un repositorio público de otro candidato) | Diferenciación | Detalles del dominio, no cosméticos: código de barras UPC-A real, color por categoría y resumen del catálogo. No se copió código de otros repositorios |
 
 ## Extractos relevantes de la conversación
 
