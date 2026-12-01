@@ -44,7 +44,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { formatUtc } from "@/lib/format"
+import { formatUtc, formatUtcReadable } from "@/lib/format"
 import { productSchema, type ProductInput } from "@/lib/product-schema"
 import type { Category, FieldErrors, Product, SubCategory } from "@/lib/types"
 
@@ -277,9 +277,9 @@ function Required() {
 /** Auditoría del producto (solo lectura) en un modal: la fija la API, no el formulario. */
 function AuditTrailDialog({ product }: { product: Product }) {
   const events = [
-    { label: "Creado", date: product.dateAdded, user: product.addedBy, icon: CirclePlus },
+    { label: "Fecha de alta", date: product.dateAdded, user: product.addedBy, icon: CirclePlus },
     {
-      label: "Última modificación",
+      label: "Fecha de modificación",
       date: product.updatedDate,
       user: product.modifiedBy,
       icon: PencilLine,
@@ -309,14 +309,16 @@ function AuditTrailDialog({ product }: { product: Product }) {
               </span>
               <p className="text-sm font-medium">{label}</p>
               <p className="mt-0.5 text-sm">
-                <time dateTime={date}>{formatUtc(date)}</time>
+                <time dateTime={date} title={formatUtcReadable(date)} className="font-mono text-xs">
+                  {formatUtc(date)}
+                </time>
               </p>
               <p className="text-sm text-muted-foreground">por {user}</p>
             </li>
           ))}
         </ol>
         <p className="text-xs text-muted-foreground">
-          Hora UTC. El sistema registra estos datos automáticamente; no se pueden editar.
+          Fechas en UTC (ISO 8601). El sistema registra estos datos automáticamente; no se pueden editar.
         </p>
       </DialogContent>
     </Dialog>

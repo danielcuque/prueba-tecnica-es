@@ -30,7 +30,7 @@ import { Input } from "@/components/ui/input"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
-import { formatUtc } from "@/lib/format"
+import { formatUtc, formatUtcReadable } from "@/lib/format"
 import type { Product } from "@/lib/types"
 
 type SortKey = keyof Pick<
@@ -43,8 +43,8 @@ const COLUMNS: Array<{ key: SortKey; label: string; className?: string }> = [
   { key: "upcCode", label: "Código UPC" },
   { key: "categoryName", label: "Categoría" },
   { key: "subCategoryName", label: "Subcategoría" },
-  { key: "dateAdded", label: "Creado (UTC)", className: "hidden lg:table-cell" },
-  { key: "updatedDate", label: "Última modificación (UTC)", className: "hidden md:table-cell" },
+  { key: "dateAdded", label: "Fecha de alta", className: "hidden lg:table-cell" },
+  { key: "updatedDate", label: "Fecha de modificación", className: "hidden md:table-cell" },
 ]
 
 /** Alto estimado de una fila; el virtualizador mide la real al renderizar. */
@@ -210,10 +210,14 @@ export function ProductsTable({
                         </Badge>
                       </TableCell>
                       <TableCell className="hidden text-xs text-muted-foreground lg:table-cell">
-                        {formatUtc(p.dateAdded, { withZone: false })}
+                        <time dateTime={p.dateAdded} title={formatUtcReadable(p.dateAdded)} className="font-mono">
+                          {formatUtc(p.dateAdded)}
+                        </time>
                       </TableCell>
                       <TableCell className="hidden text-xs text-muted-foreground md:table-cell">
-                        {formatUtc(p.updatedDate, { withZone: false })}
+                        <time dateTime={p.updatedDate} title={formatUtcReadable(p.updatedDate)} className="font-mono">
+                          {formatUtc(p.updatedDate)}
+                        </time>
                       </TableCell>
                       <TableCell>
                         <RowActions product={p} isAdmin={isAdmin} />

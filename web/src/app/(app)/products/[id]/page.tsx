@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { apiFetch } from "@/lib/api"
-import { formatUtc } from "@/lib/format"
+import { formatUtc, formatUtcReadable } from "@/lib/format"
 import { requireUser } from "@/lib/session"
 import type { Product } from "@/lib/types"
 
@@ -28,8 +28,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     ["Descripción", p.upcDescription || <em key="d" className="text-muted-foreground">(sin descripción)</em>],
     ["Categoría", <NameWithCode key="c" name={p.categoryName} code={p.categoryCode} />],
     ["Subcategoría", <NameWithCode key="s" name={p.subCategoryName} code={p.subCategoryCode} />],
-    ["Creado", <AuditValue key="a" date={p.dateAdded} user={p.addedBy} />],
-    ["Última modificación", <AuditValue key="m" date={p.updatedDate} user={p.modifiedBy} />],
+    ["Fecha de alta", <AuditValue key="a" date={p.dateAdded} user={p.addedBy} />],
+    ["Fecha de modificación", <AuditValue key="m" date={p.updatedDate} user={p.modifiedBy} />],
     ["Id interno", p.id],
     ["Id en el archivo de origen", p.sourceId ?? "—"],
   ]
@@ -77,7 +77,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 function AuditValue({ date, user }: { date: string; user: string }) {
   return (
     <span>
-      <time dateTime={date}>{formatUtc(date)}</time>
+      <time dateTime={date} title={formatUtcReadable(date)} className="font-mono text-xs">
+        {formatUtc(date)}
+      </time>
       <span className="text-muted-foreground"> · {user}</span>
     </span>
   )
