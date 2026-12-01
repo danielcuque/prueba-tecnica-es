@@ -1,6 +1,9 @@
 # Prompt inicial (Claude Code)
 
-Pegué el correo de la prueba completo, seguido de dos indicaciones:
+Pegué el correo de la prueba completo, seguido de dos indicaciones. Abajo va un **extracto** del correo
+(se omiten repeticiones y el enlace de descarga); las dos indicaciones finales van textuales.
+
+> Versión estructurada de este mismo prompt, escrita al final de la sesión: [`03-prompts-estructurados.md`](03-prompts-estructurados.md).
 
 ```text
 Horario – [30 de noviembre de 2026]

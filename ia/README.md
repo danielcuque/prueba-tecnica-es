@@ -26,6 +26,15 @@ No se usaron Copilot, ChatGPT ni Cursor.
    28 verificaciones end-to-end con Playwright y una instalación desde cero con Docker
    ([`planes/03-verificacion.md`](planes/03-verificacion.md)).
 
+### Sobre los prompts
+
+Los prompts de `01` y `02` son los que realmente envié: un prompt inicial con todo el contexto (el correo, la
+ruta del paquete y el repositorio) y luego indicaciones cortas para cambiar de dirección. Al final de la sesión
+escribí [`prompts/03-prompts-estructurados.md`](prompts/03-prompts-estructurados.md): la versión que usaría para
+repetir el trabajo, con etiquetas XML (contexto, tarea, restricciones, criterios de aceptación). La lección
+principal fue dar **desde el inicio** las restricciones que llegaron a mitad de camino (ORM, librería de UI,
+alcance y decisiones de seguridad) y criterios de aceptación verificables.
+
 ## Qué acepté, qué modifiqué y qué descarté
 
 ### Decisiones mías que cambiaron lo que propuso la IA
@@ -103,7 +112,8 @@ ia/
 ├── README.md                                  # este resumen
 ├── prompts/
 │   ├── 01-prompt-inicial.md                   # prompt con el que inició la sesión
-│   └── 02-indicaciones-durante-la-sesion.md   # cambios de dirección durante la sesión
+│   ├── 02-indicaciones-durante-la-sesion.md   # cambios de dirección durante la sesión
+│   └── 03-prompts-estructurados.md            # reformulación con etiquetas XML (no son los originales)
 ├── planes/
 │   ├── 01-plan-inicial.md                     # plan previo al código (análisis CSV, decisiones, arquitectura)
 │   ├── 02-plan-frontend.md                    # diseño del Front (BFF, sesión, pantallas)
