@@ -139,3 +139,13 @@
     cursor: pointer;
   }
 }
+
+/* Barra de progreso de navegación (components/navigation-progress.tsx) */
+@keyframes nav-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
