@@ -2,9 +2,11 @@ import Link from "next/link"
 import { redirect } from "next/navigation"
 import { ChevronRight } from "lucide-react"
 import { ApiErrorAlert } from "@/components/api-error-alert"
+import { CategoryDot } from "@/components/category-chip"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { apiFetch } from "@/lib/api"
+import { categoryColor } from "@/lib/category-colors"
 import { requireUser } from "@/lib/session"
 import type { CategorySummary, SubCategorySummary } from "@/lib/types"
 
@@ -43,9 +45,10 @@ export default async function CategoriesPage() {
           const result = subResults[i]
           const subCategories = result.ok ? result.data : []
           return (
-            <Card key={category.code} className="gap-4">
+            <Card key={category.code} className={`gap-4 border-t-[3px] ${categoryColor(category.code).accent}`}>
               <CardHeader>
-                <CardTitle className="flex items-baseline gap-2">
+                <CardTitle className="flex items-center gap-2">
+                  <CategoryDot code={category.code} className="size-2.5" />
                   <Link
                     href={`/products?category=${encodeURIComponent(category.code)}`}
                     className="hover:underline hover:underline-offset-4"

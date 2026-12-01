@@ -15,7 +15,7 @@ import {
 } from "lucide-react"
 import { cn } from "cn"
 import { DeleteProductButton } from "@/components/delete-product-button"
-import { Badge } from "@/components/ui/badge"
+import { CategoryChip, CategoryDot, SubCategoryChip } from "@/components/category-chip"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import {
@@ -200,14 +200,14 @@ export function ProductsTable({
                       </TableCell>
                       <TableCell className="font-mono text-xs">{p.upcCode}</TableCell>
                       <TableCell>
-                        <Badge variant="outline" title={p.categoryCode}>
-                          {p.categoryName}
-                        </Badge>
+                        <CategoryChip code={p.categoryCode} name={p.categoryName} />
                       </TableCell>
                       <TableCell>
-                        <Badge variant="secondary" title={p.subCategoryCode}>
-                          {p.subCategoryName}
-                        </Badge>
+                        <SubCategoryChip
+                          code={p.subCategoryCode}
+                          name={p.subCategoryName}
+                          categoryCode={p.categoryCode}
+                        />
                       </TableCell>
                       <TableCell className="hidden text-xs text-muted-foreground lg:table-cell">
                         <time dateTime={p.dateAdded} title={formatUtcReadable(p.dateAdded)} className="font-mono">
@@ -322,6 +322,7 @@ function CategoryFilter({
               {categories.map((c) => (
                 <CommandItem key={c.code} value={`${c.name} ${c.code}`} onSelect={() => select(c.code)}>
                   <Check className={cn("size-4", value === c.code ? "opacity-100" : "opacity-0")} />
+                  <CategoryDot code={c.code} />
                   {c.name}
                   <span className="text-xs text-muted-foreground">{c.code}</span>
                   <span className="ml-auto text-xs text-muted-foreground">{c.count}</span>
